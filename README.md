@@ -28,8 +28,8 @@ The study is released in two parts, and each cites the other.
 
 | Record | Where | What is in it |
 |---|---|---|
-| Code (this one) | Zenodo, DOI [Zenodo DOI]. The same files are kept at GitHub: https://github.com/PeterPonyu/silent-defects-code | Source code and documents only: `code/` (scripts, protocols, logs, environment lock files) and `reproduce.py` |
-| Data | figshare, DOI [figshare DOI] | Every data file: `results/` (the scored outcome of every run, the analysis outputs, the figures and their source data, the transcript coding), `materials/` (the data files of the study folder: run manifests, task checks, evaluation outputs, task texts) and the full run transcripts (`transcripts-*.tar.gz`) |
+| Code (this one) | Zenodo, https://doi.org/10.5281/zenodo.24708479. The same files are kept at GitHub: https://github.com/PeterPonyu/silent-defects-code | Source code and documents only: `code/` (scripts, protocols, logs, environment lock files) and `reproduce.py` |
+| Data | figshare, https://doi.org/10.6084/m9.figshare.35168209.v1 | Every data file: `results/` (the scored outcome of every run, the analysis outputs, the figures and their source data, the transcript coding), `materials/` (the data files of the study folder: run manifests, task checks, evaluation outputs, task texts) and the full run transcripts (`transcripts-*.tar.gz`) |
 
 This record holds no data files. The JSON and JSONL files that the scripts read or wrote (for example the run manifests and
 `task-check.json`) are in the data record under `materials/`, at the same path they have in `code/`. `reproduce.py` puts every file of
@@ -319,9 +319,9 @@ A few files differ from the originals. These are all of them:
 Licence of this record: MIT (the full text is in `LICENSE`). The libraries under test, the models and the serving software are not
 part of this record and keep their own licences; `THIRD-PARTY.md` lists them.
 
-DOI of this record: [Zenodo DOI]
+DOI of this record: https://doi.org/10.5281/zenodo.24708479
 
-DOI of the data record: [figshare DOI]
+DOI of the data record: https://doi.org/10.6084/m9.figshare.35168209.v1
 
 If you use this code, please cite this record as `CITATION.cff` describes, the data record by its own DOI, and the article once
 it is published.

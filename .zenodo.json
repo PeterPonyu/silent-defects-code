@@ -1,7 +1,7 @@
 {
   "title": "Silent defects in engineering libraries and wrong decisions by tool-using language-model agents: code and study materials",
   "upload_type": "software",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "language": "eng",
   "access_right": "open",
   "license": "MIT",
@@ -11,7 +11,7 @@
       "affiliation": "State Key Laboratory of Trauma and Chemical Poisoning, Institute of Combined Injury, College of Preventive Medicine, Army Medical University, Chongqing, China"
     }
   ],
-  "description": "<p>What does a language-model agent decide when the engineering library it calls returns a wrong value and gives no warning? These are the code and the materials behind a study of that question. Three open-weight models (gpt-oss-120b, Qwen3.6-35B-A3B and Gemma-4-26B-A4B) worked through engineering decision tasks with defective and corrected releases of Python engineering libraries. They worked under four conditions: neutral instructions, checking instructions, checking instructions with a guard built on physical identities, and checking instructions with the values of an independently written second implementation.</p><p>The study has a main part and an extension (nineteen defect families between them) and three later experiments: on the models' reasoning settings, with two added models; on blindly rewritten tasks and variants of the second-implementation condition; and on the failure modes of the second implementation, with a gate in the tool layer. The protocols were fixed before their runs and were not registered publicly; the last experiment ran on its protocol as drafted.</p><p>In this record, source code and documents only: the defect corpus with pinned environment specifications for every defective and corrected release; the tasks with their acceptance criteria and reference computations; the second implementations; the guard's identities and attribution rule; the checking instructions; the agent harness; the protocol of every part with the digests recorded at each freeze, and the records of deviations; the codebook of the post hoc transcript coding; and the analysis and figure code, with a script that reruns the analyses and compares them with the deposited results.</p><p>Every data file is in a separate record, [figshare DOI]: the scored outcome of every run, the analysis outputs, the figures with their source data, the run manifests, the task checks, the fact specifications and rewritten task texts, the coded transcripts and the full run transcripts.</p>",
+  "description": "<p>What does a language-model agent decide when the engineering library it calls returns a wrong value and gives no warning? These are the code and the materials behind a study of that question. Three open-weight models (gpt-oss-120b, Qwen3.6-35B-A3B and Gemma-4-26B-A4B) worked through engineering decision tasks with defective and corrected releases of Python engineering libraries. They worked under four conditions: neutral instructions, checking instructions, checking instructions with a guard built on physical identities, and checking instructions with the values of an independently written second implementation.</p><p>The study has a main part and an extension (nineteen defect families between them) and three later experiments: on the models' reasoning settings, with two added models; on blindly rewritten tasks and variants of the second-implementation condition; and on the failure modes of the second implementation, with a gate in the tool layer. The protocols were fixed before their runs and were not registered publicly; the last experiment ran on its protocol as drafted.</p><p>In this record, source code and documents only: the defect corpus with pinned environment specifications for every defective and corrected release; the tasks with their acceptance criteria and reference computations; the second implementations; the guard's identities and attribution rule; the checking instructions; the agent harness; the protocol of every part with the digests recorded at each freeze, and the records of deviations; the codebook of the post hoc transcript coding; and the analysis and figure code, with a script that reruns the analyses and compares them with the deposited results.</p><p>Every data file is in a separate record, <a href=\"https://doi.org/10.6084/m9.figshare.35168209.v1\">https://doi.org/10.6084/m9.figshare.35168209.v1</a>: the scored outcome of every run, the analysis outputs, the figures with their source data, the run manifests, the task checks, the fact specifications and rewritten task texts, the coded transcripts and the full run transcripts.</p>",
   "keywords": [
     "language-model agents",
     "tool use",
@@ -21,22 +21,15 @@
     "design diversity",
     "reproducibility"
   ],
-  "notes": "DOI: [Zenodo DOI]. Article: [article reference].",
   "related_identifiers": [
     {
-      "identifier": "[article DOI]",
-      "relation": "isSupplementTo",
-      "resource_type": "publication-article",
-      "scheme": "doi"
-    },
-    {
-      "identifier": "[figshare DOI]",
+      "identifier": "10.6084/m9.figshare.35168209.v1",
       "relation": "isSupplementedBy",
       "resource_type": "dataset",
       "scheme": "doi"
     },
     {
-      "identifier": "https://github.com/PeterPonyu/silent-defects-code/tree/v1.0.0",
+      "identifier": "https://github.com/PeterPonyu/silent-defects-code/tree/v1.0.1",
       "relation": "isSupplementTo",
       "resource_type": "software",
       "scheme": "url"
