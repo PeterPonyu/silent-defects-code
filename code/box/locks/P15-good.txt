@@ -1,0 +1,2 @@
+# exclude-newer 2019-07-08
+pyxsteam==0.4.2

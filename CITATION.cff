@@ -1,0 +1,38 @@
+# Draft. Fields in square brackets are still open.
+cff-version: 1.2.0
+message: "If you use this code, please cite this record and the article it accompanies. The data record has its own DOI."
+type: software
+title: "Silent defects in engineering libraries and wrong decisions by tool-using language-model agents: code and study materials"
+version: "1.0.0"
+authors:
+  - family-names: Fu
+    given-names: Zeyu
+    affiliation: "State Key Laboratory of Trauma and Chemical Poisoning, Institute of Combined Injury, College of Preventive Medicine, Army Medical University, Chongqing, China"
+doi: "[Zenodo DOI]"
+repository-code: "https://github.com/PeterPonyu/silent-defects-code"
+license: MIT
+abstract: >-
+  What does a language-model agent decide when the engineering library it calls returns a wrong value and gives no warning? These are
+  the code and the materials behind a study of that question. Three open-weight models worked through engineering decision tasks
+  with defective and corrected releases of Python engineering libraries, under four conditions: neutral instructions, checking
+  instructions, a guard built on physical identities, and the values of an independent second implementation. The record holds the
+  defect corpus with pinned environment specifications, the tasks with acceptance criteria and reference computations, the second
+  implementations, the guard's identities and attribution rule, the checking instructions, the agent harness, the protocols with
+  the digests recorded at each freeze, the records of deviations, the codebook of the transcript coding, and
+  the analysis and figure code. The protocols were fixed before their runs, except the last, which ran as drafted; none was registered publicly. This record holds source code and documents only: the scored outcomes,
+  the analysis outputs, the run manifests, the task texts and the full run transcripts are a separate data record.
+keywords:
+  - language-model agents
+  - tool use
+  - software defects
+  - engineering libraries
+  - engineering decisions
+  - design diversity
+  - reproducibility
+references:
+  - type: data
+    title: "Silent defects in engineering libraries and wrong decisions by tool-using language-model agents: data"
+    authors:
+      - family-names: Fu
+        given-names: Zeyu
+    doi: "[figshare DOI]"

@@ -1,0 +1,3 @@
+Amendment 3 frozen 2026-11-17T06:08:21Z UTC (Parts A and B; PART_C=0 by the user's choice of 2026-11-16)
+AMEND3-SHA256.txt sha256 b81aa3d75b954ef1cd825b7f144ddcb3d1fb098db03c117e6675f2175496bdc6
+PROTOCOL-AMEND3.md sha256 3296aaeb9fbec0cd275f63f35e1be8d9b2cb2214e5b732d58d71fb4fce0f9b06

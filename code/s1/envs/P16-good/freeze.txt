@@ -1,0 +1,2 @@
+# exclude-newer 2022-05-26
+pyxsteam==0.4.9
