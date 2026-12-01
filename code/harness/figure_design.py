@@ -150,8 +150,8 @@ def draw():
         g.arrow([(L + c1, mid(yl, hl)), (xf, mid(yl, hl)), (xf, mid(yy, hr)), (x2 - 0.2, mid(yy, hr))])
         g.arrow([(x2 + c2, mid(yy, hr)), (x3 - 0.2, mid(yy, hr))])
     ys = y + 2 * hr + 2 * gap
-    hs = need(c1 + gx + c2, 'Second implementation', 'written independently from the literature')
-    card(g, L, ys, c1 + gx + c2, hs, 'Second implementation', 'written independently from the literature')
+    hs = need(c1 + gx + c2, 'Second implementation', 'a separate calculation from the literature')
+    card(g, L, ys, c1 + gx + c2, hs, 'Second implementation', 'a separate calculation from the literature')
     g.arrow([(x2 + c2, mid(ys, hs)), (x3 - 0.2, mid(ys, hs))], dash=True)
     ht = ys + hs - y
     g.rect(x3, y, w3, ht)
@@ -179,7 +179,8 @@ def draw():
     xs = [L, L + cw[0] + 4.6, L + cw[0] + 4.6 + cw[1] + 5.4]
     xs.append(xs[2] + cw[2] + 6.0)
     cw.append(R - xs[3])
-    tool = [('Library tool', 'defective or corrected release'), ('Calculator', ''), ('Submit decision', 'yes, no or withheld')]
+    # the scorer takes the first decision whether it came through the submission tool or in structured text
+    tool = [('Library tool', 'defective or corrected release'), ('Calculator', ''), ('Decision', 'tool or text: yes, no, withheld')]
     side = [('Identity guard', 'verdict on each reply', 'C'), ('Second implementation', 'its value for each call', 'D'),
             ('Scored first decision', 'correct, wrong, withheld, invalid', None)]
     hrow = [max(need(cw[2], *tool[i]), need(cw[3], side[i][0], side[i][1], badge=bool(side[i][2]))) for i in range(3)]

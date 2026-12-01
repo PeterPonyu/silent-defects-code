@@ -14,7 +14,7 @@ The agents worked under four conditions, which the study calls arms:
 | A | Neutral instructions |
 | B | Checking instructions |
 | C | Checking instructions, and a guard that tests the library's results against physical identities |
-| D | Checking instructions, and the values of a second implementation written independently of the library |
+| D | Checking instructions, and the values of a second implementation written separately from the library |
 
 Here you will find the defects, the tasks, the second implementations, the guard, the software that ran the agents, the protocols
 and the analysis code. The results are kept in a separate data record.
@@ -28,8 +28,8 @@ The study is released in two parts, and each cites the other.
 
 | Record | Where | What is in it |
 |---|---|---|
-| Code (this one) | Zenodo, https://doi.org/10.5281/zenodo.24716743. The same files are kept at GitHub: https://github.com/PeterPonyu/silent-defects-code | Source code and documents only: `code/` (scripts, protocols, logs, environment lock files) and `reproduce.py` |
-| Data | figshare, https://doi.org/10.6084/m9.figshare.35168209.v2 | Every data file: `results/` (the scored outcome of every run, the analysis outputs, the figures and their source data, the transcript coding), `materials/` (the data files of the study folder: run manifests, task checks, evaluation outputs, task texts) and the full run transcripts (`transcripts-*.tar.gz`) |
+| Code (this one) | Zenodo, https://doi.org/10.5281/zenodo.24722937. The same files are kept at GitHub: https://github.com/PeterPonyu/silent-defects-code | Source code and documents only: `code/` (scripts, protocols, logs, environment lock files) and `reproduce.py` |
+| Data | figshare, https://doi.org/10.6084/m9.figshare.35168209.v3 | Every data file: `results/` (the scored outcome of every run, the analysis outputs, the figures and their source data, the transcript coding), `materials/` (the data files of the study folder: run manifests, task checks, evaluation outputs, task texts) and the full run transcripts (`transcripts-*.tar.gz`) |
 
 This record holds no data files. The JSON and JSONL files that the scripts read or wrote (for example the run manifests and
 `task-check.json`) are in the data record under `materials/`, at the same path they have in `code/`. `reproduce.py` puts every file of
@@ -85,7 +85,7 @@ before the runs. Only part B was run; parts C and D of that protocol were not. A
 **Where to look for changes and later analyses.** Deviations after a freeze are in `ext/DEVIATIONS.md`, `amend2/DEVIATIONS.md` and
 `amend3/DEVIATIONS.md`. Analyses added after the outcomes were known are listed in `POSTHOC-LOG.md` (main study and extension)
 and `amend3/DEVIATIONS.md` (amendment 3). Their scripts and outputs say post hoc: `harness/posthoc.py`,
-`harness/guard_verdicts.py`, `harness/shared_failure.py`, `amend3/harness/posthoc_amend3.py`, and the transcript coding in
+`harness/guard_verdicts.py`, `harness/value_audit.py`, `harness/shared_failure.py`, `amend3/harness/posthoc_amend3.py`, and the transcript coding in
 `coding/`.
 
 ## Folder map
@@ -167,6 +167,8 @@ These are the commands it runs. Each starts in the named folder of `DIR/work`, a
   `cd v3/coding && python3 agreement.py` (writes `coding-summary.json` in place)
 - Main study and extension: post hoc sensitivity model of shared failures:
   `cd v3/harness && python3 shared_failure.py > OUTPUTS/main/shared-failure.json`
+- Main study and extension: post hoc audit of the values reported with correct decisions:
+  `cd v3/harness && python3 value_audit.py` (writes `../results/value-audit.json` in place)
 - Main study and extension: post hoc gate replay and secondary contrasts (with --transcripts):
   `cd v3/harness && python3 posthoc.py > OUTPUTS/main/posthoc.json`
 - Main study: guard verdicts over all library calls (with --transcripts):
@@ -319,9 +321,9 @@ A few files differ from the originals. These are all of them:
 Licence of this record: MIT (the full text is in `LICENSE`). The libraries under test, the models and the serving software are not
 part of this record and keep their own licences; `THIRD-PARTY.md` lists them.
 
-DOI of this record: https://doi.org/10.5281/zenodo.24716743
+DOI of this record: https://doi.org/10.5281/zenodo.24722937
 
-DOI of the data record: https://doi.org/10.6084/m9.figshare.35168209.v2
+DOI of the data record: https://doi.org/10.6084/m9.figshare.35168209.v3
 
 If you use this code, please cite this record as `CITATION.cff` describes, the data record by its own DOI, and the article once
 it is published.

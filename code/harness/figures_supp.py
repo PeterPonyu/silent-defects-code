@@ -2,10 +2,10 @@
 table block; its README.md lists them). Nothing is computed here beyond reading those values.
   fig-supp-robustness    S1: the contrasts with arm A under every sensitivity analysis, main study, extension and all families
   fig-supp-disagreement  S2: how a disagreement was resolved, by the agent (coding of stated reasoning; wrong decisions by model in
-                         the rewriting experiment) and by a gate replayed over the main study's logged calls
+                         the rewriting experiment) and by a stop-and-refer rule replayed post hoc over the main study's logged calls
   fig-supp-failure-modes S3: the failure-mode experiment, primary tests by cohort and secondary contrasts
 Same canvas as figures_paper.py (110 mm wide; text of 6.6 pt prints at about 9 pt)."""
-import csv, os, re, textwrap
+import csv, math, os, re, textwrap
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
@@ -64,24 +64,32 @@ def robustness():
     rows.append(('Interval: t-based', 'main', [est_rng(p4[c][1], p4[c][3]) for c in C]))
     rows.append(('Interval: library-clustered', 'main', [est_rng(p4[c][1], p4[c][4]) for c in C]))
     rows += [(short[r[0]], 'main', [ci(x) for x in r[1:4]]) for r in r6]
-    rows.append(('Without five matching families', 'main', [ci({r[0]: r for r in r11}[c][1]) for c in C]))
+    rows.append(('Without five matching families (post hoc)', 'main', [ci({r[0]: r for r in r11}[c][1]) for c in C]))
     rows.append(('Extension, 7 families', None, None))
     rows.append(('Primary analysis', 'ext', [est_rng(p5[c][1], p5[c][2]) for c in C]))
     rows += [(short[r[0]], 'ext', [ci(x) for x in r[2:5]]) for r in r7]
     rows.append(('All nineteen families', None, None))
     rows.append(('Pooled analysis', 'all', [est_rng(pd[c][1], pd[c][2]) for c in C]))
+    # one scale for the three contrasts, so that the size of D - A can be compared with the others; limits from the data
+    lo = 5 * math.floor((min(v[k][1] for _, s, v in rows if s for k in range(3)) - 5) / 5)
+    hi = 10
+    assert max(v[k][2] for _, s, v in rows if s for k in range(3)) + 5 <= hi, 'an interval reaches the right edge'
     step, top = 4.7, 12
+    X0, WC, GAP = 73, 32.3, 3.0                     # the first column starts right of the longest row label; columns are WC units wide
+    XL, XH = 2.2, X0 - 2.0                          # left edge of the group headings; right edge of the row labels
     H = top + step * len(rows) + 15
     fig = plt.figure(figsize=(180 * MM, H * MM))
-    for k, (c, x0, lim) in enumerate(zip(C, (62, 102, 142), ((-50, 12), (-50, 12), (-95, 12)))):
-        ax = axmm(fig, x0, top, 34, step * len(rows))
+    for k, c in enumerate(C):
+        x0 = X0 + k * (WC + GAP)
+        ax = axmm(fig, x0, top, WC, step * len(rows))
         for i, (lab, style, vals) in enumerate(rows):
             if style:
                 mark(ax, None, i, vals[k], style)
         ax.axvline(0, color=INK, linewidth=0.7, zorder=1)
         ax.axvline(-20, color=MUTED, linewidth=0.7, linestyle=(0, (3, 2)), zorder=1)
         ax.text(-20, -0.75, f'{MINUS}20', fontsize=6.0, color=MUTED, ha='center', va='bottom')
-        ax.set_xlim(*lim)
+        ax.set_xlim(lo, hi)
+        ax.set_xticks([-75, -50, -25, 0])
         ax.set_ylim(len(rows) - 0.4, -0.6)
         ax.set_yticks([])
         ax.tick_params(axis='x', labelsize=6.6)
@@ -91,15 +99,15 @@ def robustness():
         if k == 0:
             tr = ax.get_yaxis_transform()
             for i, (lab, style, vals) in enumerate(rows):
-                ax.text(-0.06 if style else -1.76, i, lab, transform=tr, fontsize=FS if style else 6.4, ha='right' if style else 'left', va='center',
-                        color=INK if style else MUTED, fontweight='normal' if style else 'bold')
-    fig.text((62 + 176) / 2 / 180, 2.6 / H, 'Difference from arm A (percentage points)', fontsize=7.4, ha='center', va='center')
+                ax.text(((XH if style else XL) - x0) / WC, i, lab, transform=tr, fontsize=FS if style else 6.4, ha='right' if style else 'left',
+                        va='center', color=INK if style else MUTED, fontweight='normal' if style else 'bold')
+    fig.text((X0 + x0 + WC) / 2 / 180, 2.6 / H, 'Difference from arm A (percentage points)', fontsize=7.4, ha='center', va='center')
     save(fig, 'fig-supp-robustness')
 
 
 # ------------------------------------------------------------------------------------------------ S2
 def disagreement():
-    """How a disagreement between the library and the second value was resolved: by the agent (a, b) or by a gate replayed over the
+    """How a disagreement between the library and the second value was resolved: by the agent (a, b) or by a stop-and-refer rule replayed over the
     logged calls (c, d)."""
     h12, rows12 = table('data-coding')
     keep = [r for r in rows12 if not r[0].startswith('Flag') and int(r[3]) + int(r[4]) > 0]
@@ -107,29 +115,37 @@ def disagreement():
     h10, rows10 = table('data-gate-replay-a')
     HT = 196
     fig = plt.figure(figsize=(180 * MM, HT * MM))
-    # (a) primary code of the stated reasoning
-    ax = axmm(fig, 64, 9, 96, 6.0 * len(keep))
+    # (a) primary code of the stated reasoning; the counts of the two codings are printed in two named columns right of the panel
+    XA, WA, XR = 64, 72, 174                         # XR: right edge of the printed counts, level with the right edge of panel d
+    ax = axmm(fig, XA, 9, WA, 6.0 * len(keep))
+    tr = ax.get_yaxis_transform()
     for i, r in enumerate(keep):
         m, e, tot, re_ = (int(x) for x in r[1:5])
+        assert m + e == tot, r
         ax.barh(i, m, height=0.62, color='#52514e', zorder=2)
         ax.barh(i, e, left=m, height=0.62, color='#b9b8b3', zorder=2)
         ax.plot([re_], [i], linestyle='none', marker='D', markersize=4.0, color=INK, markerfacecolor='white', markeredgewidth=0.9, zorder=4)
-        ax.text(max(tot, re_) + 1.0, i, f'{tot}', fontsize=FS, va='center', ha='left', color=INK)
+        ax.text((XR - 17.5 - XA) / WA, i, f'{tot}', transform=tr, fontsize=FS, va='center', ha='right', color=INK)
+        ax.text((XR - XA) / WA, i, f'{re_}', transform=tr, fontsize=FS, va='center', ha='right', color=INK)
+    ax.text((XR - 17.5 - XA) / WA, -0.95, 'Reconciled', transform=tr, fontsize=6.0, va='center', ha='right', color=MUTED)
+    ax.text((XR - XA) / WA, -0.95, 'Recheck', transform=tr, fontsize=6.0, va='center', ha='right', color=MUTED)
     ax.set_yticks(range(len(keep)))
     ax.set_yticklabels([r[0] for r in keep], fontsize=FS)
     ax.tick_params(axis='y', length=0)
     ax.tick_params(axis='x', labelsize=7)
     ax.set_ylim(len(keep) - 0.5, -0.5)
-    ax.set_xlim(0, 30)
+    ax.set_xlim(-1, 30)                              # the diamond at 0 is not cut by the axis; 0 stays the first labelled tick
+    ax.set_xticks(range(0, 31, 5))
     ax.set_xlabel('Runs (of 42)', labelpad=1, fontsize=7.4)
     ax.grid(axis='x', color=GRID, linewidth=0.5, zorder=0)
     ax.legend(handles=[Patch(color='#52514e', label='Main study'), Patch(color='#b9b8b3', label='Extension'),
-                       Line2D([], [], marker='D', color=INK, markerfacecolor='white', linestyle='none', markersize=4.0, label='Recheck, untruncated')],
+                       Line2D([], [], marker='D', color=INK, markerfacecolor='white', linestyle='none', markersize=4.0, label='Recheck')],
               loc='lower right', frameon=False, fontsize=6.2, handlelength=1.0, handletextpad=0.4, labelspacing=0.25)
     head(ax, 'a', "Primary code of the agent's stated reasoning (42 runs)", dx=-63.0)
     # (b) wrong decisions by model in every condition of the rewriting experiment
-    short = {'Original runs, earlier server session': 'Original texts, earlier session', 'Rerun, same server session': 'Original texts, rerun',
-             'Rewritten tasks': 'Rewritten texts', 'Neutral framing': 'Neutral framing', 'Explicit withholding rule': 'Withholding rule'}
+    # the condition is named once, on the first of its rows, and the arm on every row
+    short = {'Original runs, earlier server session': 'Original, earlier session', 'Rerun, same server session': 'Original, rerun',
+             'Rewritten tasks': 'Rewritten', 'Neutral framing': 'Neutral framing', 'Explicit withholding rule': 'Withholding rule'}
     ax = axmm(fig, 64, 56, 96, 5.0 * len(rows13))
     mk = dict(zip(h13[2:], 'os^'))
     for i, r in enumerate(rows13):
@@ -138,8 +154,10 @@ def disagreement():
         for name, v in zip(h13[2:], vals):
             ax.plot([v], [i], linestyle='none', marker=mk[name], markersize=3.8, color=INK, markerfacecolor=INK if r[1] == 'A' else 'white',
                     markeredgewidth=0.8, zorder=3)
+        if i == 0 or r[0] != rows13[i - 1][0]:
+            ax.text((49.0 - 64) / 96, i, short[r[0]], transform=ax.get_yaxis_transform(), fontsize=FS, va='center', ha='right', color=INK)
     ax.set_yticks(range(len(rows13)))
-    ax.set_yticklabels([f'{short[r[0]]}, arm {r[1]}' for r in rows13], fontsize=FS)
+    ax.set_yticklabels([f'arm {r[1]}' for r in rows13], fontsize=FS)
     ax.tick_params(axis='y', length=0)
     ax.tick_params(axis='x', labelsize=7)
     ax.set_ylim(len(rows13) - 0.5, -0.5)
@@ -149,7 +167,7 @@ def disagreement():
     ax.legend(handles=[Line2D([], [], marker=mk[n], color=INK, linestyle='none', markersize=3.8, label=n) for n in h13[2:]], loc='lower right',
               frameon=False, fontsize=6.2, handletextpad=0.2, labelspacing=0.25, borderaxespad=0.3)
     head(ax, 'b', 'Wrong decisions by model, rewriting experiment', dx=-63.0)
-    # (c, d) a gate replayed over the logged calls of the main study
+    # (c, d) a stop-and-refer rule replayed post hoc over the logged calls of the main study (not the live gate)
     tol = ['1 %', '5 %', '10 %']
     arms = 'ABCD'
     mk = dict(zip(arms, 'os^D'))
@@ -166,13 +184,13 @@ def disagreement():
     ax.tick_params(axis='y', labelsize=7)
     ax.set_xlim(-0.5, 2.5)
     ax.set_ylim(-1, 36)
-    ax.set_xlabel('Tolerance of the gate', labelpad=1, fontsize=7.4)
+    ax.set_xlabel('Tolerance of the rule', labelpad=1, fontsize=7.4)
     ax.set_ylabel('Runs (%)', labelpad=2, fontsize=7.4)
     ax.grid(axis='y', color=GRID, linewidth=0.5, zorder=0)
     ax.legend(handles=[Line2D([], [], marker=mk[a], color=INK, linestyle='none', markersize=3.8, markerfacecolor=INK if a == 'D' else 'white',
                               markeredgewidth=0.8, label=f'Arm {a}') for a in arms], loc='upper left', ncol=2, frameon=False, fontsize=6.2,
               handletextpad=0.2, labelspacing=0.25, columnspacing=0.8, borderaxespad=0.2)
-    head(ax, 'c', 'Gate: wrong decisions not escalated', dx=-16.0)
+    head(ax, 'c', 'Stop-and-refer replay: wrong, not escalated', dx=-16.0)       # a post hoc replay over logged calls, not the live gate
     ax = axmm(fig, 112, 125, 62, 44)
     for a in arms:
         ax.plot(range(3), [num(get(t, a)[4]) for t in tol], color=INK, linewidth=0.8, marker=mk[a], markersize=3.8, markerfacecolor=INK if a == 'D' else 'white',
@@ -184,12 +202,12 @@ def disagreement():
     ax.tick_params(axis='y', labelsize=7)
     ax.set_xlim(-0.5, 2.5)
     ax.set_ylim(-3, 100)
-    ax.set_xlabel('Tolerance of the gate', labelpad=1, fontsize=7.4)
+    ax.set_xlabel('Tolerance of the rule', labelpad=1, fontsize=7.4)
     ax.grid(axis='y', color=GRID, linewidth=0.5, zorder=0)
     ax.legend(handles=[Line2D([], [], color=INK, linewidth=0.8, label='Defective release,\nconsequential tasks'),
                        Line2D([], [], color=C_WRONG, linewidth=0.8, linestyle=(0, (3, 2)), label='Corrected release,\nall tasks')],
-              loc='center right', frameon=False, fontsize=6.2, labelspacing=0.6, borderaxespad=0.2)
-    head(ax, 'd', 'Gate: runs escalated to a person', dx=-14.0)
+              loc='center right', bbox_to_anchor=(1.0, 0.43), frameon=False, fontsize=6.2, labelspacing=0.6, borderaxespad=0.2)   # clear of the 10 % markers
+    head(ax, 'd', 'Stop-and-refer replay: runs escalated', dx=-15.0)
     save(fig, 'fig-supp-disagreement')
 
 
@@ -236,11 +254,17 @@ def failure_modes():
     ax.text(1.58, -0.9, 'Exact p', transform=tr, fontsize=6.0, ha='right', va='center', color=MUTED)
     ax.axvline(0, color=INK, linewidth=0.7, zorder=1)
     ax.set_yticks(range(len(rb)))
-    ax.set_yticklabels([wrap(f'{r[0]} ({r[1].lower()})', 46) for r in rb], fontsize=6.2, linespacing=1.0)
+    # the roles-exchanged contrast is named in two lines like the others: its arm D runs had the defective release, as the state implies
+    name = {'Roles exchanged: wrong second version beside a correct library, minus arm D with the defective release':
+            'Roles exchanged: wrong second version beside a correct library, minus arm D'}
+    ax.set_yticklabels([wrap(f'{name.get(r[0], r[0])} ({r[1].lower()})', 46) for r in rb], fontsize=6.2, linespacing=1.0)
+    assert all(len(textwrap.wrap(f'{name.get(r[0], r[0])} ({r[1].lower()})', 46)) <= 2 for r in rb), 'a label of more than two lines'
     ax.tick_params(axis='y', length=0)
     ax.tick_params(axis='x', labelsize=7)
     ax.set_ylim(len(rb) - 0.5, -0.5)
-    ax.set_xlim(-75, 75)
+    lims = [ci(r[2]) for r in rb]                    # limits from the data, padded, so that no interval is cut
+    ax.set_xlim(5 * math.floor((min(t[1] for t in lims) - 4) / 5), 5 * math.ceil((max(t[2] for t in lims) + 4) / 5))
+    ax.set_xticks([-50, 0, 50])
     ax.set_xlabel('Difference (percentage points)', labelpad=1, fontsize=7.4)
     ax.grid(axis='x', color=GRID, linewidth=0.5, zorder=0)
     head(ax, 'b', 'Secondary contrasts, nineteen families', dx=-(X0 - 1.0), dy=6.0)

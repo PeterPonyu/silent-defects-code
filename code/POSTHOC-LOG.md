@@ -8,6 +8,9 @@ unchanged and is labelled post hoc wherever it is reported.
 - `coding/` (codebook fixed before coding): coding of the 42 runs in arm D that delivered a wrong decision after being shown a
   disagreeing value, by two coders and a reconciler, all instances of an AI assistant, and a recheck from untruncated transcripts;
   `coding/agreement.py` -> `coding/coding-summary.json`.
+- `harness/value_audit.py` -> `results/value-audit.json` (2026-11-27): for every run scored correct, whether the value submitted
+  with the decision is within 5 % of the corrected release's value at the task state; units are not converted, so a value in
+  another unit counts as differing. Descriptive; no outcome is rescored.
 - `harness/guard_verdicts.py` -> `results/guard-verdicts.json` (2026-11-18): what the guard's verdict "consistent" meant in the main
   study's runs. The notice in arm C described "consistent" as "no identity failed", whereas the attribution rule returns
   "consistent" when no failed identity implicates or leaves ambiguous a returned output. The script counts the library calls whose
