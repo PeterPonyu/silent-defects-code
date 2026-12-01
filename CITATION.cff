@@ -2,12 +2,12 @@ cff-version: 1.2.0
 message: "If you use this code, please cite this record and the article it accompanies. The data record has its own DOI."
 type: software
 title: "Silent defects in engineering libraries and wrong decisions by tool-using language-model agents: code and study materials"
-version: "1.0.1"
+version: "1.0.2"
 authors:
   - family-names: Fu
     given-names: Zeyu
     affiliation: "State Key Laboratory of Trauma and Chemical Poisoning, Institute of Combined Injury, College of Preventive Medicine, Army Medical University, Chongqing, China"
-doi: "10.5281/zenodo.24708479"
+doi: "10.5281/zenodo.24716743"
 repository-code: "https://github.com/PeterPonyu/silent-defects-code"
 license: MIT
 abstract: >-
@@ -34,4 +34,4 @@ references:
     authors:
       - family-names: Fu
         given-names: Zeyu
-    doi: "10.6084/m9.figshare.35168209.v1"
+    doi: "10.6084/m9.figshare.35168209.v2"

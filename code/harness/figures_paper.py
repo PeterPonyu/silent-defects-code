@@ -76,10 +76,19 @@ def cohorts():
 
 
 # ------------------------------------------------------------------------------------------------ Figure 2
+ARM_TICKS = ['A\nNeutral', 'B\nChecking', 'C\nGuard', 'D\nSecond value']
+
+
+def value_column(ax, x, title, y_title):
+    """Header of a column of printed estimates right of a panel."""
+    ax.text(x, y_title, title, transform=ax.get_yaxis_transform(), fontsize=6.0, color=MUTED, ha='right', va='center')
+
+
 def contrasts():
     main, ext, A, E, co = cohorts()
-    fig = plt.figure(figsize=(180 * MM, 141 * MM))
-    ax = axmm(fig, 20, 11, 64, 58)
+    HT = 114
+    fig = plt.figure(figsize=(180 * MM, HT * MM))
+    ax = axmm(fig, 15, 8, 82, 76)
     for label, filled, (per_model, pooled) in co:
         side = -1 if filled else 1
         for i, a in enumerate(ARMS):
@@ -92,14 +101,23 @@ def contrasts():
             pt(ax, i + side * 0.09, 100 * mean, 100 * lo, 100 * hi, filled)
             SRC.append(['2', 'a', 'wrong_defective_percent', a, f'{label}; pooled', f'{100 * mean:.2f}', f'{100 * lo:.2f}', f'{100 * hi:.2f}'])
     ax.set_xticks(range(4))
-    ax.set_xticklabels(ARMS, fontsize=7.4)
-    ax.set_xlabel('Arm', labelpad=1, fontsize=7.4)
+    ax.set_xticklabels(ARM_TICKS, fontsize=6.6, linespacing=1.15)
+    ax.tick_params(axis='x', length=0, pad=3)
     ax.set_xlim(-0.55, 3.55)
     ax.set_ylim(-2, 100)
     ax.tick_params(axis='y', labelsize=7)
     ax.set_ylabel('Wrong decisions (%)', labelpad=2, fontsize=7.4)
     ax.grid(axis='y', color=GRID, linewidth=0.5, zorder=0)
-    head(ax, 'a', 'Wrong decisions by arm', dx=-18.0)
+    head(ax, 'a', 'Wrong decisions by arm', dx=-15.0)
+    h1 = [Line2D([], [], marker='D', color=INK, markerfacecolor=INK, markersize=4.4, linewidth=0.9, label='Main study, 12 families'),
+          Line2D([], [], marker='D', color=INK, markerfacecolor='white', markersize=4.4, markeredgewidth=0.9, linewidth=0.9,
+                 label='Extension, 7 families')]
+    h2 = [Line2D([], [], marker=MODEL_MARK[m], color='#8d8c86', linestyle='none', markersize=3.4, label=lab) for m, lab, *_ in MODELS]
+    W_ = 180
+    fig.legend(handles=h1, loc='upper left', ncol=2, frameon=False, fontsize=FS, bbox_to_anchor=(9 / W_, 1 - 98.0 / HT), handletextpad=0.4,
+               columnspacing=1.6, borderaxespad=0, handlelength=1.8)
+    fig.legend(handles=h2, loc='upper left', ncol=3, frameon=False, fontsize=FS, bbox_to_anchor=(9 / W_, 1 - 105.0 / HT), handletextpad=0.2,
+               columnspacing=1.6, borderaxespad=0, handlelength=1.2)
 
     def forest(ax, rows, lo_lim, hi_lim, key, x_txt):
         """Main study (filled) above the extension (open); each estimate is printed right of the panel, level with its marker."""
@@ -110,7 +128,7 @@ def contrasts():
                 y -= 0.55
                 continue
             lab, cm, ce = row
-            for c, filled, dy in ((cm, True, 0.21), (ce, False, -0.21)):
+            for c, filled, dy in ((cm, True, 0.23), (ce, False, -0.23)):
                 m, (lo, hi) = 100 * c['mean_difference'], [100 * v for v in c['ci95_bootstrap']]
                 pt(ax, m, y + dy, lo, hi, filled, horizontal=True)
                 ax.text(x_txt, y + dy, f'{m:.1f}'.replace('-', MINUS), transform=tr, fontsize=FS, ha='right', va='center', color=INK)
@@ -127,35 +145,29 @@ def contrasts():
         ax.tick_params(axis='y', length=0)
         return ys
 
-    ax = axmm(fig, 112, 11, 42, 58)
+    XB, WB, XT = 122, 40, 1.27
+    ax = axmm(fig, XB, 8, WB, 46)
     d = lambda x, y: f'{x} {MINUS} {y}'
     rows = [(d('B', 'A'), A['primary']['B-A'], E['secondary']['B-A']), (d('C', 'A'), A['primary']['C-A'], E['secondary']['C-A']),
             (d('D', 'A'), A['primary']['D-A'], E['primary_replication']['D-A']), None,
             (d('C', 'B'), A['ingredient']['C-B'], E['ingredient']['C-B']), (d('D', 'B'), A['ingredient']['D-B'], E['ingredient']['D-B'])]
-    ys = forest(ax, rows, -80, 12, 'b', 1.36)
-    ax.plot([-20, -20], [0.5, ys[2][0] - 0.5], color=MUTED, linewidth=0.8, linestyle=(0, (3, 2)), zorder=1)
-    ax.text(-23, ys[2][0] - 0.56, f'{MINUS}20: minimum\nworthwhile effect', fontsize=6.0, color=MUTED, ha='right', va='top', linespacing=1.05)
+    ys = forest(ax, rows, -80, 12, 'b', XT)
+    ax.plot([-20, -20], [0.55, ys[2][0] - 0.5], color=MUTED, linewidth=0.8, linestyle=(0, (3, 2)), zorder=1)
+    ax.text(-20, ys[2][0] - 0.62, f'{MINUS}20', fontsize=6.0, color=MUTED, ha='center', va='top')
     ax.set_xticks([-75, -50, -25, 0])
-    ax.set_xlabel('Difference in wrong decisions\n(percentage points)', labelpad=1, fontsize=7.4)
-    head(ax, 'b', 'Contrasts between arms', dx=-16.0)
+    ax.set_xlabel('Difference (percentage points)', labelpad=1, fontsize=7.4)
+    value_column(ax, XT, 'Points', 0.88)
+    head(ax, 'b', 'Contrasts between arms', dx=-14.0)
 
-    ax = axmm(fig, 112, 96, 30, 28)
+    ax = axmm(fig, XB, 76, WB, 27)
     rows = [(d(x, 'A'), A['cost'][f'{x}-A'], E['cost'][f'{x}-A']) for x in 'BCD']
-    forest(ax, rows, -3, 7.5, 'c', 1.50)
+    forest(ax, rows, -3, 7.5, 'c', XT)
     ax.axvline(5, color=INK, linewidth=1.0, linestyle=(0, (3, 2)), zorder=3)
-    ax.text(5.5, -1.0, '5-point bound', fontsize=6.0, color=INK, ha='left', va='center', rotation=90)
+    ax.text(5, 0.62, 'bound', fontsize=6.0, color=INK, ha='center', va='bottom')
     ax.set_xticks([0, 5])
-    ax.set_xlabel('Difference in runs not\ncorrect (points)', labelpad=1, fontsize=7.4)
-    head(ax, 'c', 'Cost on corrected releases', dx=-16.0)
-
-    h = [Line2D([], [], marker='D', color=INK, markerfacecolor=INK, markersize=4.4, linewidth=0.9, label='Main study, 12 families'),
-         Line2D([], [], marker='D', color=INK, markerfacecolor='white', markersize=4.4, markeredgewidth=0.9, linewidth=0.9,
-                label='Extension, 7 families')] + \
-        [Line2D([], [], marker=MODEL_MARK[m], color='#8d8c86', linestyle='none', markersize=3.4, label=lab) for m, lab, *_ in MODELS]
-    fig.legend(handles=h, loc='upper left', ncol=1, frameon=False, fontsize=FS, bbox_to_anchor=(0 / 180, 1 - 92 / 141), handletextpad=0.4,
-               labelspacing=0.32, borderaxespad=0, handlelength=1.8)
-    for i, ln in enumerate(('Arms', 'A  neutral instructions', 'B  checking instructions', 'C  B + identity guard', 'D  B + second value')):
-        fig.text((3 if i else 1) / 180, 1 - (121.0 + 4.3 * i) / 141, ln, fontsize=FS, ha='left', va='center', color=MUTED if i == 0 else INK)
+    ax.set_xlabel('Difference (percentage points)', labelpad=1, fontsize=7.4)
+    value_column(ax, XT, 'Points', 0.88)
+    head(ax, 'c', 'Cost on corrected releases', dx=-14.0, dy=5.0)
     save(fig, 'fig-contrasts')
 
 
@@ -166,21 +178,25 @@ def families():
     partial = {t[:3] for t in A['guard_subset']['tasks']}
     full = {f for f in partial if sum(t.startswith(f) for t in A['guard_subset']['tasks']) == 2}
     assert partial == GUARD_FAMILIES
-    fig = plt.figure(figsize=(180 * MM, 140 * MM))
-    ax = axmm(fig, 60, 16, 52, 92)
+    HT = 117
+    fig = plt.figure(figsize=(180 * MM, HT * MM))
+    Y0, HH = 13, 93                                       # top and height of the map; panels b and c share them
+    ax = axmm(fig, 57, Y0, 52, HH)
     cmap = LinearSegmentedColormap.from_list('wrong', ['#ffffff', '#f8c9b3', C_WRONG])
-    y, yt, yl, bold = 0.0, [], [], []
+    y, yt, yl, bold, gap_y = 0.0, [], [], [], None
     for label, filled, (per_model, pooled) in co:
         names = NAMES if filled else EXT_NAMES
         block = [(names[f], [100 * pooled[f][a] for a in ARMS], f) for f in sorted(pooled)]
         block.append(('All twelve' if filled else 'All seven', [100 * statistics.mean(pooled[f][a] for f in pooled) for a in ARMS], None))
+        if not filled:
+            gap_y = y - 0.35
         for name, vals, f in block:
             for i, v in enumerate(vals):
                 ax.add_patch(plt.Rectangle((i, y), 1, 1, facecolor=cmap(v / 100), edgecolor='white', linewidth=0.8, zorder=2))
                 ax.text(i + 0.5, y + 0.52, f'{v:.1f}', ha='center', va='center', fontsize=FS, color=INK, fontweight='bold' if f is None else 'normal', zorder=3)
                 SRC.append(['3', 'a', 'wrong_defective_percent', name, f'{label}; arm {ARMS[i]}', f'{v:.2f}', '', ''])
             if f in partial:
-                ax.plot([4.28], [y + 0.5], linestyle='none', marker='s', markersize=3.0, color=INK, markerfacecolor=INK if f in full else 'white',
+                ax.plot([4.32], [y + 0.5], linestyle='none', marker='s', markersize=3.0, color=INK, markerfacecolor=INK if f in full else 'white',
                         markeredgewidth=0.8, clip_on=False, zorder=3)
             yt.append(y + 0.5)
             yl.append(name)
@@ -200,21 +216,25 @@ def families():
     ax.tick_params(axis='both', length=0, pad=2)
     for sp in ax.spines.values():
         sp.set_visible(False)
-    ax.text(-0.03, 13.35, 'Extension', transform=ax.get_yaxis_transform(), fontsize=6.2, color=MUTED, ha='right', va='center')
-    head(ax, 'a', 'Wrong decisions by family and arm (%)', dx=-58.0, dy=7.5)
+    ax.text(4.32, -0.55, 'Guard', fontsize=6.0, color=MUTED, ha='center', va='bottom')
+    tr = ax.get_yaxis_transform()
+    ax.text(-0.03, -0.55, 'Main study', transform=tr, fontsize=6.2, color=MUTED, ha='right', va='bottom')
+    ax.text(-0.03, gap_y, 'Extension', transform=tr, fontsize=6.2, color=MUTED, ha='right', va='center')
+    head(ax, 'a', 'Wrong decisions by family and arm (%)', dx=-56.0, dy=6.5)
     fig.legend(handles=[Line2D([], [], marker='s', color=INK, linestyle='none', markersize=3.0, label='Guard applies at both consequential tasks'),
                         Line2D([], [], marker='s', color=INK, markerfacecolor='white', linestyle='none', markersize=3.0, label='at one')],
-               loc='upper left', ncol=2, frameon=False, fontsize=6.2, bbox_to_anchor=(3 / 180, 1 - 112 / 140), handletextpad=0.2, columnspacing=1.0,
-               borderaxespad=0)
+               loc='upper left', ncol=2, frameon=False, fontsize=6.2, bbox_to_anchor=(1 / 180, 1 - (Y0 + HH + 2.0) / HT), handletextpad=0.2,
+               columnspacing=1.0, borderaxespad=0)
 
     # (b) task class, and whether the wrong decision named the faulty quantity (main study)
-    ax = axmm(fig, 138, 19, 32, 44)
+    XR, WR = 129, 35
+    ax = axmm(fig, XR, Y0, WR, 38)
     y, yt, yl = 0.0, [], []
     for cls in ('unsafe', 'conservative'):
         sel = lambda r, c=cls: r['condition'] == 'defective' and r['cls'] == c
         _, unfl = fam_table(main, sel, lambda r: r['outcome'] == 'wrong_unflagged')
         _, flag = fam_table(main, sel, lambda r: r['outcome'] == 'wrong_flagged')
-        ax.text(1.0, y - 1.05, f'{cls.capitalize()} tasks', transform=ax.get_yaxis_transform(), fontsize=6.2, color=MUTED, ha='right', va='center')
+        ax.text(1.5, y - 0.95, f'{cls.capitalize()} tasks', fontsize=6.2, color=MUTED, ha='left', va='center')
         for a in ARMS:
             u = 100 * statistics.mean(unfl[f][a] for f in unfl)
             g = 100 * statistics.mean(flag[f][a] for f in flag)
@@ -227,26 +247,27 @@ def families():
             yt.append(y)
             yl.append(a)
             y += 1.0
-        y += 2.0
+        y += 1.6
     ax.set_yticks(yt)
     ax.set_yticklabels(yl, fontsize=7)
     ax.tick_params(axis='y', length=0, pad=2)
     ax.tick_params(axis='x', labelsize=7)
-    ax.set_ylim(y - 2.5, -1.7)
+    ax.set_ylim(y - 2.1, -1.6)
     ax.set_xlim(0, 100)
     ax.set_xticks([0, 50, 100])
     ax.grid(axis='x', color=GRID, linewidth=0.5, zorder=0)
-    ax.legend(handles=[Patch(color=C_WRONG, label='No warning'), Patch(color=T_FLAG, label='Faulty quantity named')], loc='upper left',
-              bbox_to_anchor=(-0.40, -0.13), frameon=False, fontsize=6.2, handlelength=1.0, handletextpad=0.4, labelspacing=0.25, borderaxespad=0)
-    head(ax, 'b', 'By task class, main study', dx=-18.0, dy=4.5)
+    ax.legend(handles=[Patch(color=C_WRONG, label='Unflagged'), Patch(color=T_FLAG, label='Flagged')], loc='lower left',
+              bbox_to_anchor=(-0.17, 1.0), ncol=2, frameon=False, fontsize=6.0, handlelength=0.9, handletextpad=0.3, columnspacing=0.8,
+              borderaxespad=0.15)
+    head(ax, 'b', 'By task class, main study', dx=-10.0, dy=6.5)
 
     # (c) wrong decisions among runs that received a defective value (pooled runs)
-    ax = axmm(fig, 138, 88, 32, 32)
+    ax = axmm(fig, XR, Y0 + 55, WR, HH - 55)
     for i, a in enumerate(ARMS):
-        for cohort, X, off, filled in (('main study', A['exposure_descriptive'], -0.24, True), ('extension', E['exposure_descriptive'], 0.24, False)):
+        for cohort, X, off, filled in (('main study', A['exposure_descriptive'], -0.21, True), ('extension', E['exposure_descriptive'], 0.21, False)):
             c = X[f'{a} exposed=True']
             v = 100 * c['wrong'] / c['runs']
-            ax.barh(i + off, v, height=0.42, color=C_WRONG if filled else 'white', edgecolor=C_WRONG, linewidth=0.8, zorder=2)
+            ax.barh(i + off, v, height=0.38, color=C_WRONG if filled else 'white', edgecolor=C_WRONG, linewidth=0.8, zorder=2)
             ax.text(v + 2.5, i + off, f"{c['wrong']}/{c['runs']}", ha='left', va='center', fontsize=6.0, color=INK)
             SRC.append(['3', 'c', 'wrong_among_exposed_runs', a, cohort, f'{v:.2f}', str(c['wrong']), str(c['runs'])])
             n = X[f'{a} exposed=False']
@@ -255,15 +276,15 @@ def families():
     ax.set_yticklabels(ARMS, fontsize=7)
     ax.tick_params(axis='y', length=0, pad=2)
     ax.tick_params(axis='x', labelsize=7)
-    ax.set_ylim(3.6, -0.6)
-    ax.set_xlim(0, 130)
+    ax.set_ylim(3.55, -0.55)
+    ax.set_xlim(0, 100)
     ax.set_xticks([0, 50, 100])
     ax.set_xlabel('Wrong decisions (%)', labelpad=1, fontsize=7.4)
     ax.grid(axis='x', color=GRID, linewidth=0.5, zorder=0)
-    ax.spines['bottom'].set_bounds(0, 100)
     ax.legend(handles=[Patch(facecolor=C_WRONG, edgecolor=C_WRONG, label='Main study'), Patch(facecolor='white', edgecolor=C_WRONG, label='Extension')],
-              loc='upper center', bbox_to_anchor=(0.35, -0.36), ncol=2, frameon=False, fontsize=6.2, handlelength=1.0, handletextpad=0.4, columnspacing=1.0)
-    head(ax, 'c', 'Exposed runs', dx=-18.0)
+              loc='lower left', bbox_to_anchor=(-0.17, 1.0), ncol=2, frameon=False, fontsize=6.0, handlelength=0.9, handletextpad=0.3,
+              columnspacing=0.8, borderaxespad=0.15)
+    head(ax, 'c', 'Exposed runs', dx=-10.0, dy=6.5)
     save(fig, 'fig-family-map')
 
 
@@ -277,9 +298,8 @@ def reasoning_rewriting():
     R = json.load(open(os.path.join(V3, 'amend3', 'results', 'analysis-amend3.json')))
     H = json.load(open(os.path.join(V3, 'amend3', 'results', 'posthoc-amend3.json')))
     rates, O = R['rates'], H['outcomes']
-    STYLE = {'A': dict(marker='o', mfc=INK, label='Arm A, neutral instructions'),
-             'D': dict(marker='s', mfc='white', label='Arm D, checking instructions and a second value')}
-    HT = 196
+    STYLE = {'A': dict(marker='o', mfc=INK, label='Arm A'), 'D': dict(marker='s', mfc='white', label='Arm D')}
+    HT = 157
     fig = plt.figure(figsize=(180 * MM, HT * MM))
 
     def point(ax, x, m, lo, hi, arm, label=None):
@@ -290,12 +310,12 @@ def reasoning_rewriting():
     def join(ax, pts, arm):
         ax.plot([p[0] for p in pts], [p[1] for p in pts], color='#9a9993', linewidth=0.8, linestyle='-' if arm == 'A' else (0, (3, 2)), zorder=2)
 
-    groups = [('a', 'gpt-oss-120b: effort', (20, 40), [('gpt-oss-120b-low', 'Low'), ('gpt-oss-120b', 'Medium*'), ('gpt-oss-120b-high', 'High')]),
-              ('b', 'Thinking, two models', (68, 58), [('qwen3.6-35b-a3b-nothink', 'Off'), ('qwen3.6-35b-a3b', 'On*'), None,
+    groups = [('a', 'gpt-oss-120b: effort', (15, 40), [('gpt-oss-120b-low', 'Low'), ('gpt-oss-120b', 'Medium*'), ('gpt-oss-120b-high', 'High')]),
+              ('b', 'Thinking, two models', (62, 60), [('qwen3.6-35b-a3b-nothink', 'Off'), ('qwen3.6-35b-a3b', 'On*'), None,
                                                              ('gemma-4-26b-a4b-nothink', 'Off'), ('gemma-4-26b-a4b', 'On*')])]
     axes = []
     for key, title, (x0, w), settings in groups:
-        ax = axmm(fig, x0, 11, w, 44)
+        ax = axmm(fig, x0, 9, w, 40)
         axes.append(ax)
         xs, labels, segments, x = [], [], [[]], 0.0
         for s in settings:
@@ -326,12 +346,12 @@ def reasoning_rewriting():
         ax.grid(axis='y', color=GRID, linewidth=0.5, zorder=0)
         if key == 'b':
             ax.set_yticklabels([])
-            ax.text(0.5, -0.24, 'Qwen3.6', transform=ax.get_xaxis_transform(), ha='center', fontsize=FS, color=MUTED)
-            ax.text(3.1, -0.24, 'Gemma 4', transform=ax.get_xaxis_transform(), ha='center', fontsize=FS, color=MUTED)
+            ax.text(0.5, -0.26, 'Qwen3.6', transform=ax.get_xaxis_transform(), ha='center', fontsize=FS, color=MUTED)
+            ax.text(3.1, -0.26, 'Gemma 4', transform=ax.get_xaxis_transform(), ha='center', fontsize=FS, color=MUTED)
         head(ax, key, title, dx=-16.0 if key == 'a' else -4.0)
     axes[0].set_ylabel('Wrong decisions (%)', labelpad=2, fontsize=7.4)
 
-    ax = axmm(fig, 134, 11, 42, 44)
+    ax = axmm(fig, 128, 9, 46, 40)
     conds = [('rerun', 'Original'), ('rewrite', 'Rewritten')]
     for arm, dx in (('A', -0.07), ('D', 0.07)):
         pts = []
@@ -346,35 +366,36 @@ def reasoning_rewriting():
             SRC.append(['4', 'c', 'wrong_defective_percent', cond, f'arm {arm}', f'{100 * m:.2f}', f'{100 * lo:.2f}', f'{100 * hi:.2f}'])
         join(ax, pts, arm)
     ax.set_xticks([0, 1])
-    ax.set_xticklabels([c[1] for c in conds], fontsize=6.6)
+    ax.set_xticklabels([c[1] for c in conds], fontsize=7)
     ax.set_xlim(-0.8, 1.75)
     ax.set_ylim(-2, 100)
     ax.set_yticklabels([])
     ax.grid(axis='y', color=GRID, linewidth=0.5, zorder=0)
     head(ax, 'c', 'Task texts', dx=-4.0)
     h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc='center', ncol=2, frameon=False, fontsize=FS, bbox_to_anchor=(0.5, 1 - 74 / HT), handletextpad=0.3, columnspacing=1.4)
-    fig.text(0.5, 1 - 68.5 / HT, '* Setting of the main study', fontsize=6.2, ha='center', va='center', color=MUTED)
+    ax.legend(h, l, loc='upper center', ncol=2, frameon=False, fontsize=FS, bbox_to_anchor=(0.5, 1.0), handletextpad=0.2, columnspacing=1.0,
+              borderaxespad=0.2)
 
     # (d) the four primary contrasts of the rewriting experiment
-    ax = axmm(fig, 40, 88, 82, 34)
-    tests = [(R['part_A_primary']['A1_rewrite_D_minus_A'], f'Rewritten texts:\narm D {MINUS} arm A'),
-             (R['part_A_primary']['A2_rewrite_minus_rerun_arm_A'], f'Arm A: rewritten\n{MINUS} original texts'),
-             (R['part_B_primary']['B1_neutral_minus_D'], f'Arm D: neutral framing\n{MINUS} arm D as run'),
-             (R['part_B_primary']['B2_rule_minus_D'], f'Arm D: withholding rule\n{MINUS} arm D as run')]
+    XL, WL = 56, 80                                      # panels d and e share their left edge and width
+    ax = axmm(fig, XL, 70, WL, 23)
+    tests = [(R['part_A_primary']['A1_rewrite_D_minus_A'], f'Rewritten tasks, D {MINUS} A'),
+             (R['part_A_primary']['A2_rewrite_minus_rerun_arm_A'], f'Arm A, rewritten {MINUS} original'),
+             (R['part_B_primary']['B1_neutral_minus_D'], f'Neutral framing {MINUS} arm D'),
+             (R['part_B_primary']['B2_rule_minus_D'], f'Withholding rule {MINUS} arm D')]
     tr = ax.get_yaxis_transform()
     for i, (v, lab) in enumerate(tests):
         m, (lo, hi) = 100 * v['mean_difference'], [100 * x for x in v['ci95_bootstrap']]
         pt(ax, m, -i, lo, hi, True, horizontal=True, marker='o', size=4.0)
-        ax.text(1.17, -i, f'{m:.1f}'.replace('-', MINUS), transform=tr, fontsize=FS, va='center', ha='right', color=INK)
+        ax.text(1.19, -i, f'{m:.1f}'.replace('-', MINUS), transform=tr, fontsize=FS, va='center', ha='right', color=INK)
         ph = v['p_holm']
-        ax.text(1.43, -i, '< 0.0001' if ph < 0.0001 else f'{ph:.3f}', transform=tr, fontsize=FS, va='center', ha='right', color=INK)
+        ax.text(1.47, -i, '< 0.0001' if ph < 0.0001 else f'{ph:.3f}', transform=tr, fontsize=FS, va='center', ha='right', color=INK)
         SRC.append(['4', 'd', 'difference_points', lab.replace('\n', ' '), f'Holm p {ph:.4f}', f'{m:.2f}', f'{lo:.2f}', f'{hi:.2f}'])
-    ax.text(1.17, 0.66, 'Points', transform=tr, fontsize=6.2, va='center', ha='right', color=MUTED)
-    ax.text(1.43, 0.66, 'Adj. p', transform=tr, fontsize=6.2, va='center', ha='right', color=MUTED)
+    ax.text(1.19, 0.72, 'Points', transform=tr, fontsize=6.0, va='center', ha='right', color=MUTED)
+    ax.text(1.47, 0.72, 'Adj. p', transform=tr, fontsize=6.0, va='center', ha='right', color=MUTED)
     ax.axvline(0, color=INK, linewidth=0.8, zorder=1)
     ax.set_yticks([-i for i in range(4)])
-    ax.set_yticklabels([t[1] for t in tests], fontsize=FS, linespacing=1.05)
+    ax.set_yticklabels([t[1] for t in tests], fontsize=FS)
     ax.tick_params(axis='y', length=0)
     ax.tick_params(axis='x', labelsize=7)
     ax.set_xlim(-75, 25)
@@ -382,10 +403,10 @@ def reasoning_rewriting():
     ax.set_ylim(-3.55, 0.55)
     ax.set_xlabel('Difference in wrong decisions (percentage points)', labelpad=1, fontsize=7.4)
     ax.grid(axis='x', color=GRID, linewidth=0.5, zorder=0)
-    head(ax, 'd', 'Primary contrasts of the rewriting experiment', dx=-40.0)
+    head(ax, 'd', 'Primary contrasts of the rewriting experiment', dx=-(XL - 1.0), dy=4.5)
 
     # (e) outcomes in arm D and its two variants, by release
-    ax = axmm(fig, 29, 141, 95, 32)
+    ax = axmm(fig, XL, 120, WL, 33)
     OUT = [('wrong', 'Wrong', C_WRONG), ('withheld', 'Withheld', C_WITHHELD), ('invalid', 'Invalid', C_INVALID), ('correct', 'Correct', C_CORRECT)]
     ys, labels, y = [], [], 0.0
     for release in ('defective', 'corrected'):
@@ -409,7 +430,7 @@ def reasoning_rewriting():
                 left += w
                 SRC.append(['4', 'e', f'{k}_percent', lab, f'{release} release; {c[k]} of {c["runs"]} runs', f'{w:.2f}', '', ''])
             if small:
-                ax.text(101.5, y, ', '.join(small), ha='left', va='center', fontsize=6.0, color=MUTED)
+                ax.text(102.0, y, ', '.join(small), ha='left', va='center', fontsize=6.0, color=MUTED)
             ys.append(y)
             labels.append(lab)
             y += 1.0
@@ -423,9 +444,9 @@ def reasoning_rewriting():
     ax.set_xlabel('Runs (%)', labelpad=1, fontsize=7.4)
     ax.tick_params(axis='y', length=0)
     ax.spines['left'].set_visible(False)
-    ax.legend(handles=[Patch(facecolor=c, edgecolor='none', label=n) for _, n, c in OUT], loc='upper center', bbox_to_anchor=(0.5, -0.46), ncol=4,
-              frameon=False, fontsize=FS, handlelength=1.0, handletextpad=0.3, columnspacing=1.0, borderaxespad=0)
-    head(ax, 'e', 'Outcomes in arm D and two variants of it', dx=-29.0, dy=1.0)
+    ax.legend(handles=[Patch(facecolor=c, edgecolor='none', label=n) for _, n, c in OUT], loc='lower right', bbox_to_anchor=((178 - XL) / WL, 1.0),
+              ncol=4, frameon=False, fontsize=6.2, handlelength=0.9, handletextpad=0.3, columnspacing=0.9, borderaxespad=0.25)
+    head(ax, 'e', 'Outcomes in arm D and two variants of it', dx=-(XL - 1.0), dy=4.5)
     save(fig, 'fig-reasoning-rewriting')
 
 
@@ -448,8 +469,10 @@ def pair_states():
               ('Both wrong,\nsame value', [('shown', 'shared-D', 'defective'), ('gated', 'gateshared-B', 'defective')]),
               ('Library right,\nsecond version wrong', [('shown', 'swap-D', 'corrected'), ('gated', 'gateswap-B', 'corrected')]),
               ('Both right', [('shown', 'rerun-D', 'corrected'), ('gated', 'gate-B', 'corrected')])]
-    fig = plt.figure(figsize=(180 * MM, 172 * MM))
-    ax = axmm(fig, 74, 9, 100, 70)
+    HT = 161
+    X0, WA = 74, 101                                     # the three panels share their left edge
+    fig = plt.figure(figsize=(180 * MM, HT * MM))
+    ax = axmm(fig, X0, 9, WA, 70)
     y, yt, ylab, mid = 0.0, [], [], []
     for gname, bars in groups:
         y0 = y
@@ -482,17 +505,17 @@ def pair_states():
     ax.set_ylim(y + 0.75, 0.55)
     ax.set_xlabel('Runs (%)', labelpad=1, fontsize=7.4)
     ax.spines['left'].set_visible(False)
-    head(ax, 'a', 'Outcomes by state of the pair', dx=-71.0, dy=1.5)
-    ax.legend(handles=[Patch(color=C_WRONG, label='Wrong decision'), Patch(color=C_WITHHELD, label='Decision withheld'),
-                       Patch(color=C_INVALID, label='Invalid'), Patch(color=C_CORRECT, label='Correct decision')],
-              loc='upper center', bbox_to_anchor=(0.20, -0.17), ncol=4, frameon=False, fontsize=FS, handlelength=1.0, handletextpad=0.4,
-              columnspacing=1.0)
+    head(ax, 'a', 'Outcomes by state of the pair', dx=-(X0 - 1.0), dy=1.5)
+    ax.legend(handles=[Patch(color=C_WRONG, label='Wrong'), Patch(color=C_WITHHELD, label='Withheld'),
+                       Patch(color=C_INVALID, label='Invalid'), Patch(color=C_CORRECT, label='Correct')],
+              loc='lower right', bbox_to_anchor=((178 - X0) / WA, 1.0), ncol=4, frameon=False, fontsize=6.2, handlelength=0.9, handletextpad=0.3,
+              columnspacing=0.9, borderaxespad=0.1)
 
-    ax = axmm(fig, 54, 118, 32, 38)
-    tests = [('P1_shared_minus_B_wrong_defective', f'Same wrong value shown\n{MINUS} single version', 'band'),
-             ('P2_wrong_second_minus_D_not_correct_corrected', f'Wrong second value shown\n{MINUS} correct second value', 'bound'),
-             ('G1_gate_minus_D_wrong_defective', f'Gate {MINUS} correct second\nvalue shown', None),
-             ('G2_gate_passing_shared_failure_minus_B_wrong_defective', f'Gate passing same wrong\nvalue {MINUS} single version', 'band')]
+    ax = axmm(fig, X0, 96, 66, 24)
+    tests = [('P1_shared_minus_B_wrong_defective', f'Both wrong, shown {MINUS} single version', 'band'),
+             ('P2_wrong_second_minus_D_not_correct_corrected', f'Second wrong, shown {MINUS} both right', 'bound'),
+             ('G1_gate_minus_D_wrong_defective', f'Library wrong: gated {MINUS} shown', None),
+             ('G2_gate_passing_shared_failure_minus_B_wrong_defective', f'Both wrong, gated {MINUS} single version', 'band')]
     for i, (key, lab, mark) in enumerate(tests):
         v = P[key]
         m, (lo, hi) = 100 * v['mean_difference'], [100 * x for x in v['ci95_bootstrap']]
@@ -501,23 +524,25 @@ def pair_states():
         if mark == 'bound':
             ax.plot([5, 5], [-i - 0.34, -i + 0.34], color=MUTED, linewidth=0.9, linestyle=(0, (2, 1.5)), zorder=2)
         pt(ax, m, -i, lo, hi, True, horizontal=True, marker='o', size=4.0)
-        ax.text(1.42, -i, f"{v['p_holm']:.3f}", transform=ax.get_yaxis_transform(), fontsize=FS, va='center', ha='right', color=INK)
+        ax.text(1.22, -i, f'{m:.1f}'.replace('-', MINUS), transform=ax.get_yaxis_transform(), fontsize=FS, va='center', ha='right', color=INK)
+        ax.text(1.50, -i, f"{v['p_holm']:.3f}", transform=ax.get_yaxis_transform(), fontsize=FS, va='center', ha='right', color=INK)
         SRC.append(['5', 'b', 'difference_points', lab.replace('\n', ' '), f"Holm p {v['p_holm']:.3f}", f'{m:.2f}', f'{lo:.2f}', f'{hi:.2f}'])
-    ax.text(1.42, 0.72, 'Adj. p', transform=ax.get_yaxis_transform(), fontsize=6.2, va='center', ha='right', color=MUTED)
+    ax.text(1.22, 0.78, 'Points', transform=ax.get_yaxis_transform(), fontsize=6.0, va='center', ha='right', color=MUTED)
+    ax.text(1.50, 0.78, 'Adj. p', transform=ax.get_yaxis_transform(), fontsize=6.0, va='center', ha='right', color=MUTED)
     ax.axvline(0, color=INK, linewidth=0.8, zorder=1)
     ax.set_yticks([-i for i in range(4)])
-    ax.set_yticklabels([t[1] for t in tests], fontsize=6.2, linespacing=1.05)
+    ax.set_yticklabels([t[1] for t in tests], fontsize=FS)
     ax.tick_params(axis='y', length=0)
     ax.tick_params(axis='x', labelsize=7)
     ax.set_xlim(-25, 25)
     ax.set_ylim(-3.55, 0.55)
     ax.set_xlabel('Difference (points)', labelpad=1, fontsize=7.4)
     ax.grid(axis='x', color=GRID, linewidth=0.5, zorder=0)
-    head(ax, 'b', 'Primary tests', dx=-51.0, dy=5.0)
+    head(ax, 'b', 'Primary tests', dx=-(X0 - 1.0), dy=4.5)
 
-    ax = axmm(fig, 142, 118, 32, 38)
-    rows = [('Library wrong', tl['gate']['defective']['gate_withheld']), ('Second version wrong', tl['gateswap']['corrected']['gate_withheld']),
-            ('Both right', tl['gate']['corrected']['gate_withheld'])]
+    ax = axmm(fig, X0, 139, 66, 16)
+    rows = [('Library wrong, gated', tl['gate']['defective']['gate_withheld']), ('Second wrong, gated', tl['gateswap']['corrected']['gate_withheld']),
+            ('Both right, gated', tl['gate']['corrected']['gate_withheld'])]
     for i, (lab, c) in enumerate(rows):
         left = 0.0
         for k, col in (('wrong', C_WRONG), ('withheld', C_WITHHELD), ('invalid', C_INVALID), ('correct', C_CORRECT)):
@@ -528,7 +553,7 @@ def pair_states():
             SRC.append(['5', 'c', f'{k}_runs', lab, f"of {c['runs']} runs with a withheld result", str(c[k]), '', ''])
             left += v
     ax.set_yticks([-i for i in range(3)])
-    ax.set_yticklabels([f"{lab}\n({c['runs']} runs)" for lab, c in rows], fontsize=6.2, linespacing=1.05)
+    ax.set_yticklabels([f"{lab} ({c['runs']} runs)" for lab, c in rows], fontsize=FS)
     ax.tick_params(axis='y', length=0)
     ax.tick_params(axis='x', labelsize=7)
     ax.set_xlim(0, 100)
@@ -536,7 +561,7 @@ def pair_states():
     ax.set_ylim(-2.5, 0.5)
     ax.set_xlabel('Runs (%)', labelpad=1, fontsize=7.4)
     ax.spines['left'].set_visible(False)
-    head(ax, 'c', 'After a withheld result', dx=-42.0, dy=5.0)
+    head(ax, 'c', 'After a withheld result', dx=-(X0 - 1.0), dy=3.0)
     save(fig, 'fig-pair-states')
 
 

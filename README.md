@@ -28,8 +28,8 @@ The study is released in two parts, and each cites the other.
 
 | Record | Where | What is in it |
 |---|---|---|
-| Code (this one) | Zenodo, https://doi.org/10.5281/zenodo.24708479. The same files are kept at GitHub: https://github.com/PeterPonyu/silent-defects-code | Source code and documents only: `code/` (scripts, protocols, logs, environment lock files) and `reproduce.py` |
-| Data | figshare, https://doi.org/10.6084/m9.figshare.35168209.v1 | Every data file: `results/` (the scored outcome of every run, the analysis outputs, the figures and their source data, the transcript coding), `materials/` (the data files of the study folder: run manifests, task checks, evaluation outputs, task texts) and the full run transcripts (`transcripts-*.tar.gz`) |
+| Code (this one) | Zenodo, https://doi.org/10.5281/zenodo.24716743. The same files are kept at GitHub: https://github.com/PeterPonyu/silent-defects-code | Source code and documents only: `code/` (scripts, protocols, logs, environment lock files) and `reproduce.py` |
+| Data | figshare, https://doi.org/10.6084/m9.figshare.35168209.v2 | Every data file: `results/` (the scored outcome of every run, the analysis outputs, the figures and their source data, the transcript coding), `materials/` (the data files of the study folder: run manifests, task checks, evaluation outputs, task texts) and the full run transcripts (`transcripts-*.tar.gz`) |
 
 This record holds no data files. The JSON and JSONL files that the scripts read or wrote (for example the run manifests and
 `task-check.json`) are in the data record under `materials/`, at the same path they have in `code/`. `reproduce.py` puts every file of
@@ -223,8 +223,8 @@ These are the commands it runs. Each starts in the named folder of `DIR/work`, a
   `cd v3/ext && python3 harness/score_ext.py ../../box-results/failure-modes/box-out/ext-runs-gateshared-*.jsonl --checks s2/task-check.json --exposure ../../box-results/failure-modes/box-out/scored-ext-gateshared-frozen.jsonl --out OUTPUTS/rescore/amend4-scored-ext-gateshared.jsonl`
 - Amendment 4: scoring of the extension-family run transcripts, variant gateswap (with --rescore):
   `cd v3/ext && python3 harness/score_ext.py ../../box-results/failure-modes/box-out/ext-runs-gateswap-*.jsonl --checks s2/task-check.json --exposure ../../box-results/failure-modes/box-out/scored-ext-gateswap-frozen.jsonl --out OUTPUTS/rescore/amend4-scored-ext-gateswap.jsonl`
-- Figure 1 (study design; a drawing that reads no data) (with --figures):
-  `cd v3/harness && python3 figure_design.py`
+- Figure 1 (study design; a drawing that reads no data; SVG, converted by Inkscape when installed) (with --figures):
+  `cd v3/harness && python3 figure_design.py` (writes `../results/fig-design.svg` in place)
 - Figures 2 to 5 of the article (with --figures):
   `cd v3/harness && python3 figures_paper.py` (writes `../results/figure-source-paper.csv` and the figure files in place)
 - Supplementary Figures S1 to S3 (drawn from the CSV source data) (with --figures):
@@ -319,9 +319,9 @@ A few files differ from the originals. These are all of them:
 Licence of this record: MIT (the full text is in `LICENSE`). The libraries under test, the models and the serving software are not
 part of this record and keep their own licences; `THIRD-PARTY.md` lists them.
 
-DOI of this record: https://doi.org/10.5281/zenodo.24708479
+DOI of this record: https://doi.org/10.5281/zenodo.24716743
 
-DOI of the data record: https://doi.org/10.6084/m9.figshare.35168209.v1
+DOI of the data record: https://doi.org/10.6084/m9.figshare.35168209.v2
 
 If you use this code, please cite this record as `CITATION.cff` describes, the data record by its own DOI, and the article once
 it is published.

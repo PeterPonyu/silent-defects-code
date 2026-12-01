@@ -133,9 +133,10 @@ STEPS = [
          compare={f'{{out}}/rescore/amend4-scored-{study}-{v}.jsonl': f'results/amendment4/box-out/scored-{study}-{v}.jsonl.gz'})
     for study in ('main', 'ext') for v in ('rerun', 'shared', 'swap', 'gate', 'gateshared', 'gateswap')
 ] + [
-    dict(group='figures', name='Figure 1 (study design; a drawing that reads no data)', cwd='v3/harness', cmd=['{py}', 'figure_design.py'],
-         produced={f'v3/results/{n}': '{out}/figures/' + n for n in ('fig-design.pdf', 'fig-design.png')},
-         compare={'{out}/figures/fig-design.png': 'results/main/fig-design.png'}),
+    dict(group='figures', name='Figure 1 (study design; a drawing that reads no data; SVG, converted by Inkscape when installed)',
+         cwd='v3/harness', cmd=['{py}', 'figure_design.py'],
+         produced={'v3/results/fig-design.svg': '{out}/figures/fig-design.svg'},
+         compare={'{out}/figures/fig-design.svg': 'results/main/fig-design.svg'}),
     dict(group='figures', name='Figures 2 to 5 of the article', cwd='v3/harness', cmd=['{py}', 'figures_paper.py'],
          produced={f'v3/results/{n}': '{out}/figures/' + n for n in
                    ('figure-source-paper.csv',) + tuple(f'{f}.{e}' for f in MAIN_FIGS for e in ('pdf', 'png'))},
