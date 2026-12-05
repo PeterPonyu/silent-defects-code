@@ -48,5 +48,10 @@ environments:
 | F37 | PyNiteFEA | 1.4.0 | 1.5.0 | MIT License |
 | D28 (development) | iapws | 1.5.3 | 1.5.4 | GNU General Public License v3 (GPLv3) |
 
-The model weights (Hugging Face, at the revisions in `BOX.md`) and the vLLM container image are used under their own licenses and are
-not included.
+In amendment 5, `code/amend5/adapters/` holds the study's own 33 adapters (14 families) to existing alternative libraries; each adapter
+imports its library from an environment built from the lock files in `code/amend5/env/lib/` rather than copying it. Those libraries
+keep their own licenses (see their package pages on PyPI). The second versions written by open-weight models in amendment 5 are in the data
+record (`materials/amend5/versions/`).
+
+The model weights (Hugging Face, at the revisions in `BOX.md` and `code/amend5/OPEN-MODELS.md`) and the vLLM container image are used
+under their own licenses and are not included.

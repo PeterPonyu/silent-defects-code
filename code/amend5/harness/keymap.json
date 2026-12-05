@@ -1,0 +1,10 @@
+{
+ "note": "Output keys of the specifications (amend5/blind/specs) translated to the keys of the library tools' replies. Families not listed use the same keys. 'keys' renames a key; 'arg_aliases' maps a key that is the literal name of an argument to that argument's value, for the specifications whose output key is the value of an argument (F11: output; F23, F24: the steam-table function). 'call_name_from_arg' names the argument whose value the worker passes as second()'s name (F23, F24: the specification's name is the tool's function argument, not the tool name). Built 2026-12-02 from the specifications and the corrected releases' replies at the tasks.",
+ "F11": {"arg_aliases": {"output": "output"}},
+ "F16": {"keys": {"turbulence_kinetic_energy": "tke", "u_n": "n", "v_n": "n", "w_n": "n"}},
+ "F23": {"call_name_from_arg": "function", "arg_aliases": {"name": "function"}},
+ "F24": {"call_name_from_arg": "function", "arg_aliases": {"name": "function"}},
+ "F33": {"keys": {"stress_strength_failure_probability": "probability_of_failure"}},
+ "F35": {"keys": {"convert_volume": "value"}},
+ "F36": {"keys": {"temperature_swing": "swing"}}
+}

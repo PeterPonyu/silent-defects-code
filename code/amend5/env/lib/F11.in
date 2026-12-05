@@ -1,0 +1,5 @@
+# A5-LIB-F11. CPython 3.12. Pins, bounds and reasons: ../PACKAGES.md
+psychrolib==2.5.0
+MetPy==1.7.1
+pythermalcomfort==4.0.2
+thermofeel==2.2.0

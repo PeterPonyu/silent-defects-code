@@ -42,12 +42,16 @@ EXT_BOX = 'box-results/extension/box-out'
 A2_BOX = 'box-results/extension/box-out-amend2'
 A3_BOX = 'box-results/rewriting/box-out'
 A4_BOX = 'box-results/failure-modes/box-out'
+POL_BOX = 'box-results/polarity/box-out'
+A5_BOX = 'box-results/amend5/G/box-out'              # run logs and digests of the agent runs with model-written versions
+A5_SCORED = 'box-results/amend5/scored'              # their scored outcomes and job records, as the analysis reads them
 
 # Each step: working folder (relative to DIR/work), command, where its output goes, and the deposited file it is compared with.
 # "{out}" is DIR/outputs, "{work}" is DIR/work, "{py}" the Python interpreter. "stdout" captures a script that prints its result;
 # "produced" maps files a script writes into its own folder to the output folder.
-MAIN_FIGS = ('fig-contrasts', 'fig-family-map', 'fig-reasoning-rewriting', 'fig-pair-states')      # Figures 2 to 5
-SUPP_FIGS = ('fig-supp-robustness', 'fig-supp-disagreement', 'fig-supp-failure-modes')   # Supplementary Figures S1 to S3
+MAIN_FIGS = ('fig-contrasts', 'fig-family-map', 'fig-reasoning', 'fig-rewriting', 'fig-pair-states', 'fig-tradeoffs')  # Figs 2-5, 7, 8
+POL_A5_CSV = tuple(f'data-polarity-{x}.csv' for x in ('a', 'b', 'families')) + \
+    tuple(f'data-agent-runs-{x}.csv' for x in ('a', 'b', 'c', 'd', 'families'))
 STEPS = [
     dict(group='scored', name='Main study: amendment-1 analysis', cwd='v3',
          cmd=['{py}', 'harness/analysis_v2.py', 'results/scored-v2.jsonl', '--coverage', 's5/task-state-controls.json',
@@ -103,6 +107,16 @@ STEPS = [
          cmd=['{py}', 'harness/analysis_amend4.py', '--scored', '{work}/' + A4_BOX, '--runs', '{work}/' + A4_BOX,
               '--jobs', '{work}/' + A4_BOX + '/queue/done', '--out', '{out}/amendment4/analysis-amend4.json'],
          compare={'{out}/amendment4/analysis-amend4.json': 'results/amendment4/analysis-amend4.json'}),
+    dict(group='transcripts', name='Polarity experiment: analysis (with the wording check over the run transcripts)', cwd='v3/polarity',
+         cmd=['{py}', 'harness/analysis_polarity.py', '--dir', '{work}/' + POL_BOX, '--runs', '{work}/' + POL_BOX,
+              '--out', '{out}/polarity/analysis-polarity.json'],
+         compare={'{out}/polarity/analysis-polarity.json': 'results/polarity/analysis-polarity.json'}),
+    dict(group='transcripts', name='Amendment 5: analysis of the agent runs (gate reasons and replayed rules from the run transcripts)',
+         cwd='v3/amend5',
+         cmd=['{py}', 'harness/analysis_amend5.py', '--scored', '{work}/' + A5_SCORED, '--runs', '{work}/' + A5_BOX,
+              '--jobs', '{work}/' + A5_SCORED, '--out', '{out}/amendment5/analysis-amend5.json'],
+         compare={'{out}/amendment5/analysis-amend5.json': 'results/amendment5/analysis-amend5.json',
+                  '{out}/amendment5/analysis-amend5.txt': 'results/amendment5/analysis-amend5.txt'}),
     dict(group='rescore', name='Main study: amendment-1 scoring of the run transcripts', cwd='v3',
          cmd=['{py}', 'harness/score_v2.py', '{glob:' + MAIN_BOX + '/main-runs-*.jsonl}', '--checks', 's2/task-check.json',
               '--exposure', '{work}/' + MAIN_BOX + '/scored-main.jsonl', '--out', '{out}/rescore/scored-v2.jsonl'],
@@ -136,19 +150,48 @@ STEPS = [
          compare={f'{{out}}/rescore/amend4-scored-{study}-{v}.jsonl': f'results/amendment4/box-out/scored-{study}-{v}.jsonl.gz'})
     for study in ('main', 'ext') for v in ('rerun', 'shared', 'swap', 'gate', 'gateshared', 'gateswap')
 ] + [
-    dict(group='figures', name='Figure 1 (study design; a drawing that reads no data; SVG, converted by Inkscape when installed)',
+    dict(group='rescore', name=f"Polarity experiment: scoring of the {'main-family' if study == 'main' else 'extension-family'} run "
+                               f"transcripts, {v} wording",
+         cwd='v3' if study == 'main' else 'v3/ext',
+         cmd=['{py}', 'harness/score_v2.py' if study == 'main' else 'harness/score_ext.py',
+              '{glob:' + POL_BOX + f'/{study}-runs-{v}-*.jsonl}}', '--checks',
+              ('s2/task-check.json' if v == 'rerun' else
+               ('' if study == 'main' else '../') + f'polarity/tasks/task-check-inverted-{study}.json'),
+              '--exposure', '{work}/' + POL_BOX + f'/scored-{study}-{v}-frozen.jsonl', '--out', f'{{out}}/rescore/polarity-scored-{study}-{v}.jsonl'],
+         compare={f'{{out}}/rescore/polarity-scored-{study}-{v}.jsonl': f'results/polarity/box-out/scored-{study}-{v}.jsonl.gz'})
+    for study in ('main', 'ext') for v in ('rerun', 'inverted')
+] + [
+    dict(group='rescore', name=f"Amendment 5: scoring of the {'main-family' if study == 'main' else 'extension-family'} run transcripts, variant {v}",
+         cwd='v3' if study == 'main' else 'v3/ext',
+         cmd=['{py}', 'harness/score_v2.py' if study == 'main' else 'harness/score_ext.py',
+              '{glob:' + A5_BOX + f'/{study}-runs-{v}-*.jsonl}}', '--checks', 's2/task-check.json',
+              '--exposure', '{work}/' + A5_SCORED + f'/scored-{study}-{v}-frozen.jsonl', '--out', f'{{out}}/rescore/amend5-scored-{study}-{v}.jsonl'],
+         compare={f'{{out}}/rescore/amend5-scored-{study}-{v}.jsonl': f'results/amendment5/scored/scored-{study}-{v}.jsonl.gz'})
+    for study in ('main', 'ext') for v in ('rerun', 'llm', 'lib', 'gatellm', 'strat') if not (study == 'ext' and v == 'strat')
+] + [
+    dict(group='figures', name='Figure 1 (study design schematic; pure SVG, converted to PDF/PNG when Inkscape is installed)',
          cwd='v3/harness', cmd=['{py}', 'figure_design.py'],
          produced={'v3/results/fig-design.svg': '{out}/figures/fig-design.svg'},
          compare={'{out}/figures/fig-design.svg': 'results/main/fig-design.svg'}),
-    dict(group='figures', name='Figures 2 to 5 of the article', cwd='v3/harness', cmd=['{py}', 'figures_paper.py'],
+    dict(group='figures', name='Figures 2 to 5, 7 and 8 of the article (vector SVG, PDF, PNG, and figure-source-paper.csv)',
+         cwd='v3/harness', cmd=['{py}', 'figures_paper.py'],
          produced={f'v3/results/{n}': '{out}/figures/' + n for n in
-                   ('figure-source-paper.csv',) + tuple(f'{f}.{e}' for f in MAIN_FIGS for e in ('pdf', 'png'))},
+                   ('figure-source-paper.csv',) + tuple(f'{f}.{e}' for f in MAIN_FIGS for e in ('svg', 'pdf', 'png'))},
          compare=dict({'{out}/figures/figure-source-paper.csv': 'results/main/figure-source-paper.csv'},
                       **{'{out}/figures/' + f + '.png': 'results/main/' + f + '.png' for f in MAIN_FIGS})),
-    dict(group='figures', name='Supplementary Figures S1 to S3 (drawn from the CSV source data)', cwd='v3/harness',
-         cmd=['{py}', 'figures_supp.py'],
-         produced={f'v3/results/{f}.{e}': '{out}/figures/' + f + '.' + e for f in SUPP_FIGS for e in ('pdf', 'png')},
-         compare={'{out}/figures/' + f + '.png': 'results/main/' + f + '.png' for f in SUPP_FIGS}),
+    dict(group='figures', name='Figures 6 and 10 of the article (polarity; agent runs with model-written versions) and their source data',
+         cwd='v3/harness', cmd=['{py}', 'figure_agent_polarity.py'],
+         produced=dict({f'v3/results/{f}.{e}': f'{{out}}/figures/{f}.{e}' for f in ('fig-polarity', 'fig-agent-versions')
+                        for e in ('svg', 'pdf', 'png')},
+                       **{f'v3/results/source-data/{n}': '{out}/figures/' + n for n in POL_A5_CSV}),
+         compare=dict({'{out}/figures/' + n: 'results/main/source-data/' + n for n in POL_A5_CSV},
+                      **{f'{{out}}/figures/{f}.png': f'results/main/{f}.png' for f in ('fig-polarity', 'fig-agent-versions')})),
+    dict(group='figures', name='Figure 9 of the article (agent-free audit of the model-written versions) and its source data',
+         cwd='v3/harness', cmd=['{py}', 'figure_second_versions.py'],
+         produced={f'v3/results/{n}': '{out}/figures/' + n for n in
+                   ('figure-source-second-versions.csv',) + tuple(f'fig-second-versions.{e}' for e in ('svg', 'pdf', 'png'))},
+         compare={'{out}/figures/figure-source-second-versions.csv': 'results/main/figure-source-second-versions.csv',
+                  '{out}/figures/fig-second-versions.png': 'results/main/fig-second-versions.png'}),
 ]
 
 

@@ -1,0 +1,8 @@
+# A5-LIB-F24. CPython 3.12. Pins, bounds and reasons: ../PACKAGES.md
+PYroMat==2.1.10
+thermo==0.2.21
+XSteamPython==1.0.2
+seuif97==1.2.0
+# pins of dependencies
+chemicals==1.0.21
+fluids==1.0.21

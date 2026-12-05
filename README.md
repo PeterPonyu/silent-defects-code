@@ -1,153 +1,113 @@
-# Silent defects in engineering libraries and wrong decisions by tool-using language-model agents: code and study materials
+# Silent defects in engineering libraries and wrong decisions by tool-using language-model agents — Code and Study Materials
 
-What does a language-model agent decide when the engineering library it calls returns a wrong value and gives no warning? This
-folder holds the code and the materials of a study of that question.
+When a numerical library returns a plausible wrong value without an error or a warning, how often does a tool-using language-model
+agent carry it into a wrong engineering acceptance decision, and which controls prevent that? The study pairs 19 real silent defects
+from 13 Python engineering libraries with their corrected releases. Three open-weight models (gpt-oss-120b, Qwen3.6-35B-A3B and
+Gemma-4-26B-A4B) answer the same yes-or-no acceptance tasks with each release, under four control arms:
 
-Three open-weight models (gpt-oss-120b, Qwen3.6-35B-A3B and Gemma-4-26B-A4B) worked through engineering decision tasks by calling
-Python engineering libraries. Each task was run twice: with a release that has a real defect, and with the release that corrected
-it. The defects are ones that were actually shipped. They return wrong values with no error and no warning.
-
-The agents worked under four conditions, which the study calls arms:
-
-| Arm | What the agent had |
+| Arm | What the agent gets |
 |---|---|
-| A | Neutral instructions |
-| B | Checking instructions |
-| C | Checking instructions, and a guard that tests the library's results against physical identities |
-| D | Checking instructions, and the values of a second implementation written separately from the library |
+| A | Neutral instructions; the agent may doubt and replace library values |
+| B | Engineering checking instructions (seven general checks) |
+| C | The checking instructions and a thermodynamic identity guard |
+| D | The checking instructions and the values of a second implementation, built separately from the library |
 
-Here you will find the defects, the tasks, the second implementations, the guard, the software that ran the agents, the protocols
-and the analysis code. The results are kept in a separate data record.
+Seven experiments produced 25,326 scored runs. This record holds the code and study materials. The scored outcomes, analyses, figures,
+model-written second versions and run transcripts are in the data record.
 
-The tasks, the second implementations, the protocols and the code were written by an AI assistant (Claude, Anthropic) under the
-author's direction. Section 2.1 of the article and the declaration at its end say who did what.
+## Records
 
-## The two records
-
-The study is released in two parts, and each cites the other.
-
-| Record | Where | What is in it |
+| Record | DOI (resolves to the latest version) | Contents |
 |---|---|---|
-| Code (this one) | Zenodo, https://doi.org/10.5281/zenodo.24722937. The same files are kept at GitHub: https://github.com/PeterPonyu/silent-defects-code | Source code and documents only: `code/` (scripts, protocols, logs, environment lock files) and `reproduce.py` |
-| Data | figshare, https://doi.org/10.6084/m9.figshare.35168209.v3 | Every data file: `results/` (the scored outcome of every run, the analysis outputs, the figures and their source data, the transcript coding), `materials/` (the data files of the study folder: run manifests, task checks, evaluation outputs, task texts) and the full run transcripts (`transcripts-*.tar.gz`) |
+| Code and study materials (this record) | https://doi.org/10.5281/zenodo.24708478; GitHub: https://github.com/PeterPonyu/silent-defects-code | `code/`, `reproduce.py` and the documents listed under "Layout" |
+| Data and figures | https://doi.org/10.6084/m9.figshare.35168209 | `results/`, `materials/`, `transcripts/README.md` and one transcript archive per experiment |
 
-This record holds no data files. The JSON and JSONL files that the scripts read or wrote (for example the run manifests and
-`task-check.json`) are in the data record under `materials/`, at the same path they have in `code/`. `reproduce.py` puts every file of
-both records back in its place, so the scripts find them. The only JSON files kept here are the model settings that the harness
-imports (`harness/models*.json`).
+## Experiments
 
-## Quick start
+| Group | Experiment | Code and protocol | Scored runs | Results (data record) | Figures |
+|---|---|---|---|---|---|
+| Core comparison | Main study: 12 defect families, arms A–D | `code/` (`PROTOCOL-V3.md`, `AMENDMENT-1.md`) | 2,592 | `results/main/` | 2–3 |
+| | Extension: 7 further families, arms A–D | `code/ext/` | 1,512 | `results/extension/` | 2–3 |
+| Robustness to agent and task | Reasoning and added models: other reasoning settings and Ministral-3-14B-Instruct | `code/amend2/` | 4,104 | `results/amendment2/` | 4 |
+| | Rewriting: reworded tasks and variants of arm D | `code/amend3/` | 4,104 | `results/amendment3/` | 5 |
+| | Polarity: each task also asked in an inverted wording, in which `yes` rejects the design | `code/polarity/` | 4,104 | `results/polarity/` | 6 |
+| Realism of the second version | Failure modes: a second value that copies the defect or comes from the other release, with and without a 1 % tool-layer gate | `code/amend4/` | 3,420 | `results/amendment4/` | 7–8 |
+| | Model-written versions and alternative libraries: second versions written by open-weight models from blind specifications, and existing alternative libraries, audited without agents and then shown to agents or used by the gate | `code/amend5/` | 5,490 | `results/amendment5/` | 9–10 |
 
-You need Python 3.10 or later with numpy and scipy, and matplotlib if you want the figures.
+Figure 1 shows the design. Folders keep their working names: `amend2` to `amend5` are the amendments in the table.
 
-1. Unpack this record. It makes the folder `silent-defects-code/`.
-2. Download `silent-defects-data.zip` from the data record and unpack it beside this folder. It makes `silent-defects-data/`.
-3. From `silent-defects-code/`, run:
+**Protocols.** Each experiment's folder holds its protocol and digest lists. The protocols of the main study, the extension, the
+reasoning, rewriting and polarity experiments and amendment 5 were fixed by these digests before their runs; amendment 5 was fixed
+before its versions were written and again before its agent runs. The main study's amendment (`AMENDMENT-1.md`) was declared after its
+runs began and before any outcome was examined. The failure-mode protocol was recorded by digest but not formally fixed, and only its
+part B was run. No protocol was publicly registered. Deviations are logged in `ext/`, `amend2/` and `amend3/` (`DEVIATIONS.md`); post
+hoc analyses are listed in `POSTHOC-LOG.md` and `amend3/DEVIATIONS.md`. A planned round with a larger model in amendment 5 was not
+run; `results/amendment5/larger-model-closure/` in the data record documents its closure.
+
+## Layout
 
 ```
-python3 reproduce.py --data ../silent-defects-data --out ../check
+silent-defects-code/
+  README.md             this file
+  reproduce.py          rebuilds the working layout from both records and reruns the analyses
+  BOX.md                GPU servers, container image, vLLM version and model revisions
+  THIRD-PARTY.md        licences of the libraries under test; published data used in the code
+  FILE-ORIGINS.tsv      where each deposited file sat in the working layout, with its SHA-256
+  MANIFEST-SHA256.txt   SHA-256 of every file in this record
+  CITATION.cff, .zenodo.json, LICENSE (MIT)
+  code/                 the study folder, in the layout it had when its digests were recorded
 ```
-
-This recomputes every analysis that needs only the scored outcomes, compares each output with the file in the data record, and
-writes what it found to `../check/report.txt`. It changes nothing in either record.
-
-Some analyses replay the library calls recorded in the run transcripts. For those, also download the `transcripts-*.tar.gz` files
-into `silent-defects-data/`, leave them packed, and run the full check:
-
-```
-python3 reproduce.py --data ../silent-defects-data --out ../check-all --transcripts --rescore --figures --digests
-```
-
-Neither command runs a model. They recompute the analyses from the saved runs. Running the models again needs a GPU server, as
-described under "How the runs were produced", and new runs would not repeat these answers word for word.
-
-## Parts of the study
-
-The article calls the three later parts the reasoning, rewriting and failure-mode experiments. The folders and files keep their
-working names: `amend2`, `amend3` and `amend4`.
-
-| Part | Protocol (in `code/`) | Runs | Results (data record) |
-|---|---|---|---|
-| Main study: 12 defect families, arms A to D | `PROTOCOL-V3.md`, `MANIFEST-SHA256.txt`; amendment 1 (scoring and analysis): `AMENDMENT-1.md`, `AMENDMENT-1-SHA256.txt` | 2,592 | `results/main/` |
-| Extension: 7 further families, arms A to D | `ext/PROTOCOL-EXT.md`, `ext/MANIFEST-EXT-SHA256.txt`, `ext/FROZEN-EXT.txt` | 1,512 | `results/extension/` |
-| Reasoning experiment (amendment 2): reasoning settings within models, and added models (Ministral 3 14B; Phi-4-mini, which failed the tool-calling gate) | `amend2/PROTOCOL-AMEND2.md`, `amend2/AMEND2-SHA256.txt`, `amend2/FROZEN-AMEND2.txt` | 4,104 | `results/amendment2/` |
-| Rewriting experiment (amendment 3): blindly rewritten tasks; arm D with neutral framing and with an explicit withholding rule | `amend3/PROTOCOL-AMEND3.md`, `amend3/AMEND3-SHA256.txt`, `amend3/FROZEN-AMEND3.txt` | 4,104 | `results/amendment3/` |
-| Failure-mode experiment (amendment 4, part B): arm D with a second value that shares the library's defect (`shared`) or is the other release's value (`swap`), a tool-layer gate at 1 % (`gate`, `gateshared`, `gateswap`), and a rerun of arms B and D | `amend4/PROTOCOL-AMEND4.md` (draft as run, not frozen), `amend4/AMEND4-SHA256.txt` (digests made at the capsule build), `amend4/PARTS` | 3,420 | `results/amendment4/` |
-
-**What was fixed in advance.** Every protocol up to amendment 3 was frozen before the runs it governs, and the digests of its files
-were recorded at that moment. For the main study, the amendment on scoring and analysis was frozen before any outcome was looked
-at. Later changes are written down as dated deviations. None of the protocols was registered publicly.
-
-**The exception.** Amendment 4 ran on its protocol as drafted. `amend4/PROTOCOL-AMEND4.md` still says DRAFT and was never formally
-frozen. The digests of its files (`amend4/AMEND4-SHA256.txt`) were recorded when the server's capsule was built in draft mode,
-before the runs. Only part B was run; parts C and D of that protocol were not. Amendment 4 has no deviation record.
-
-**Where to look for changes and later analyses.** Deviations after a freeze are in `ext/DEVIATIONS.md`, `amend2/DEVIATIONS.md` and
-`amend3/DEVIATIONS.md`. Analyses added after the outcomes were known are listed in `POSTHOC-LOG.md` (main study and extension)
-and `amend3/DEVIATIONS.md` (amendment 3). Their scripts and outputs say post hoc: `harness/posthoc.py`,
-`harness/guard_verdicts.py`, `harness/value_audit.py`, `harness/shared_failure.py`, `amend3/harness/posthoc_amend3.py`, and the transcript coding in
-`coding/`.
-
-## Folder map
-
-`code/` is the study's working folder, laid out as it was when the protocols were frozen. That way the recorded digests and the
-relative paths inside the scripts still hold. Files named below with the ending `.json` or `.jsonl`, and the printed outputs of the power simulations (`power*.txt`), are in the
-data record, under `materials/` at the same path, unless they are in a `harness/` folder.
 
 | Path in `code/` | Contents |
 |---|---|
-| `PROTOCOL-V3.md`, `AMENDMENT-1.md`, `*SHA256*.txt`, `FROZEN-PRE-S1.txt` | Frozen protocol of the main study, its amendment, and the digests recorded at the freezes |
-| `POSTHOC-LOG.md` | Record of the post hoc analyses of the main study and the extension |
-| `CHECKLIST.md` | The checking instructions given in arms B, C and D |
-| `guard_rule.py`, `oracle_frozen/` | The guard's attribution rule, and the frozen identities (`IDENTITIES-FROZEN.md`) with their implementation (`checks.py`) |
-| `families/`, `ext/families/` | Defect families: the library tools, the three tasks of each family with their acceptance criteria and cited relations, the second implementations, and the guard's providers |
-| `S1-INCLUSION-LOG.md`, `S2-S3-LOG.md`, `s1/` | Reproduction of every candidate defect on both releases (`s1/reproduce.py`, `s1/s1-results.json`), the environment build (`s1/build_envs.py`, `s1/pairs.json`) and the package list of every environment built (`s1/envs/*/freeze.txt`) |
-| `s2/`, `ext/s2/` | Reference computations of every task on both releases and the second implementation (`check_tasks.py`, `task-check.json`, `TASK-CHECK.md`) |
-| `s5/`, `ext/s5/` | Agent-free evaluation of the guard and the second implementation, and their coverage at the task states |
-| `harness/` | The agent harness (`agent.py`, `client.py`, `worker.py`, `calc.py`, `prompts.py`, `models.json`), the scorers (`score.py` frozen, `score_v2.py` amendment 1), the analyses, figures and reports |
-| `manifest-main.jsonl`, `ext/manifest-ext.jsonl`, `amend2/manifest-*.jsonl`, `amend3/manifest-*.jsonl`, `amend4/manifest-*.jsonl` | Run manifests: one row per run with its task, library release, arm, repeat and seed |
-| `box/`, `ext/box/`, `amend2/box/`, `amend3/box/`, `amend4/box/` | Scripts run on the GPU servers, the environment lock files (`locks/`) and the per-file digests of the model weights (`model-files.json`) |
-| `amend3/work/`, `amend3/tasks/` | Amendment 3: the original task texts, the fact specifications, the first and the final rewritten texts |
-| `amend4/harness/`, `amend4/tolerances.json`, `amend4/power-amend4*` | Amendment 4: the variants (`run_variant.py`), manifests and job lists (`make_manifests.py`, `make_jobs.py`), the per-family tolerances and their calibration, the power analysis and the analysis (`analysis_amend4.py`); `amend4/box/dispatch.py` and `schedule.py` ran the server's job queue |
-| `coding/` | Codebook of the post hoc transcript coding (`CODEBOOK.md`, with its digest) and its scripts |
-| `power_sim*.py` | Power simulations (their printed outputs, `power_sim*.txt`, are in the data record under `materials/`) |
+| `PROTOCOL-V3.md`, `AMENDMENT-1.md`, `*SHA256*.txt`, `FROZEN-PRE-S1.txt` | Main protocol, its amendment and their digest lists |
+| `CHECKLIST.md`; `guard_rule.py`, `oracle_frozen/` | The checking instructions (arms B–D); the identity guard and its attribution rule (arm C) |
+| `families/`, `ext/families/` | The 19 defect families: library wrappers, tasks, second implementations and guard adapters |
+| `s1/`, `S1-INCLUSION-LOG.md`, `S2-S3-LOG.md` | Defect reproduction and environment builder; `s1/envs/*/freeze.txt` lists each environment's packages |
+| `s2/`, `s5/`, `ext/s2/`, `ext/s5/` | Reference task values and agent-free checks |
+| `harness/` | Agent runner, scorers, analyses and the figure scripts |
+| `box/`, `*/box/` | GPU server scripts, lock files and model file lists |
+| `ext/`, `amend2/`–`amend5/`, `polarity/` | Each experiment's protocol, digest lists, deviation log where kept, harness changes and server scripts |
+| `amend5/blind/`, `amend5/adapters/`, `amend5/env/` | Blind specifications given to the version writers; adapters to the alternative libraries; their environments |
+| `coding/` | Codebook and agreement scripts of the transcript coding |
+| `POSTHOC-LOG.md`, `power_sim*.py` | Catalogue of post hoc analyses; power simulations of the main study |
 
-Beside `code/`, at the top level:
-
-| File | Contents |
-|---|---|
-| `reproduce.py` | Reruns the analyses and compares them with the data record |
-| `BOX.md` | Hardware and software of the GPU servers |
-| `THIRD-PARTY.md` | What comes from other people: equations, coefficients, and the licences of the libraries under test |
-| `LICENSE` | The MIT licence of this record |
-| `FILE-ORIGINS.tsv` | For every file of both records, its path in the study's working layout and the SHA-256 of the original |
-| `MANIFEST-SHA256.txt` | SHA-256 of every file in this record |
-| `CITATION.cff`, `.zenodo.json` | How to cite, and the record's metadata |
-
-`results/` and the run transcripts are in the data record. Its README describes them and the format of the scored outcomes.
+The JSON and JSONL data files of the study folder (run manifests, task checks, task texts, power outputs) and the model-written
+versions are in `materials/` of the data record, at the same paths. The model settings in `*/harness/*.json` stay here.
+`reproduce.py` puts the two records back together.
 
 ## Reproducing the analyses
 
-The two commands under "Quick start" are all you need. This section says what they do.
+Python 3.10 or later with numpy and scipy. Redrawing the figures also needs matplotlib and Pillow, and Inkscape for the PDF and PNG
+of Figure 1.
 
-The check before release used Python 3.13.5, numpy 2.2.6, scipy 1.16.3 and matplotlib 3.10.8. The bootstrap resampling is seeded,
-so your outputs should match the deposited files exactly. The report of that check is published beside this record's archive as
-`reproduction-receipt.txt`, with the SHA-256 of each archive it was made on.
+1. Unpack this record (`silent-defects-code/`).
+2. Download `silent-defects-data.zip` from the data record and unpack it beside this folder (`silent-defects-data/`).
+3. In `silent-defects-code/`, run:
 
-The first command reruns every analysis that reads only the scored outcomes. The second adds four things:
+```bash
+python3 reproduce.py --data ../silent-defects-data --out ../check
+```
 
-- `--transcripts` runs the analyses that replay the logged library calls: the post hoc gate replay, the guard verdicts, the replay
-  of the withholding rule's condition, and the amendment-4 analysis, whose counts of what the tool layer did come from the run
-  transcripts.
-- `--rescore` scores every run transcript again with the amendment-1 scorers.
-- `--figures` redraws the figures.
-- `--digests` checks every digest recorded at the freezes and by the GPU servers.
+This rebuilds the working layout in `../check/work`, reruns every analysis that reads only scored outcomes, compares each output with
+the deposited file and writes `../check/report.txt`. Neither record is changed.
 
-How it works: the script copies each file back to its place in the study's working layout under `DIR/work`, where `DIR` is the
-folder you gave with `--out`, and checks each copy against the SHA-256 in `FILE-ORIGINS.tsv`. It then runs the study's own scripts
-unchanged, writes their outputs to `DIR/outputs`, compares them with the files of the data record and writes `DIR/report.txt`.
+For the full check, put the transcript archives (`transcripts-*.tar.gz`) in `silent-defects-data/`, leave them packed, and run:
 
-These are the commands it runs. Each starts in the named folder of `DIR/work`, and `OUTPUTS` stands for `DIR/outputs`:
+```bash
+python3 reproduce.py --data ../silent-defects-data --out ../check-all --transcripts --rescore --figures --digests
+```
+
+- `--transcripts` adds the analyses that read the run transcripts: replays of the logged library calls, and the failure-mode,
+  polarity and amendment-5 analyses.
+- `--rescore` rescores the transcripts and compares the result with the deposited scored outcomes.
+- `--figures` redraws Figures 1–10 and compares their source data.
+- `--digests` checks every digest list recorded when an experiment was fixed or by a GPU server.
+
+No step calls a language model. With Python 3.13.5, numpy 2.2.6, scipy 1.16.3 and matplotlib 3.10.8, every compared output matches
+the deposited file; figure images are compared through their source data, because fonts and library versions change their bytes.
+
+Commands run by `reproduce.py` (from `DIR/work`; `OUTPUTS` is `DIR/outputs`):
 
 - Main study: amendment-1 analysis:
   `cd v3 && python3 harness/analysis_v2.py results/scored-v2.jsonl --coverage s5/task-state-controls.json --out OUTPUTS/main/analysis-v2.json`
@@ -177,6 +137,10 @@ These are the commands it runs. Each starts in the named folder of `DIR/work`, a
   `cd v3/amend3 && python3 harness/posthoc_amend3.py --box ../../box-results/rewriting/box-out --out OUTPUTS/amendment3/posthoc-amend3.json`
 - Amendment 4: analysis (with the tool-layer counts from the run transcripts) (with --transcripts):
   `cd v3/amend4 && python3 harness/analysis_amend4.py --scored ../../box-results/failure-modes/box-out --runs ../../box-results/failure-modes/box-out --jobs ../../box-results/failure-modes/box-out/queue/done --out OUTPUTS/amendment4/analysis-amend4.json`
+- Polarity experiment: analysis (with the wording check over the run transcripts) (with --transcripts):
+  `cd v3/polarity && python3 harness/analysis_polarity.py --dir ../../box-results/polarity/box-out --runs ../../box-results/polarity/box-out --out OUTPUTS/polarity/analysis-polarity.json`
+- Amendment 5: analysis of the agent runs (gate reasons and replayed rules from the run transcripts) (with --transcripts):
+  `cd v3/amend5 && python3 harness/analysis_amend5.py --scored ../../box-results/amend5/scored --runs ../../box-results/amend5/G/box-out --jobs ../../box-results/amend5/scored --out OUTPUTS/amendment5/analysis-amend5.json`
 - Main study: amendment-1 scoring of the run transcripts (with --rescore):
   `cd v3 && python3 harness/score_v2.py ../box-results/main/box-out/main-runs-*.jsonl --checks s2/task-check.json --exposure ../box-results/main/box-out/scored-main.jsonl --out OUTPUTS/rescore/scored-v2.jsonl`
 - Extension: scoring of the run transcripts (with --rescore):
@@ -225,105 +189,79 @@ These are the commands it runs. Each starts in the named folder of `DIR/work`, a
   `cd v3/ext && python3 harness/score_ext.py ../../box-results/failure-modes/box-out/ext-runs-gateshared-*.jsonl --checks s2/task-check.json --exposure ../../box-results/failure-modes/box-out/scored-ext-gateshared-frozen.jsonl --out OUTPUTS/rescore/amend4-scored-ext-gateshared.jsonl`
 - Amendment 4: scoring of the extension-family run transcripts, variant gateswap (with --rescore):
   `cd v3/ext && python3 harness/score_ext.py ../../box-results/failure-modes/box-out/ext-runs-gateswap-*.jsonl --checks s2/task-check.json --exposure ../../box-results/failure-modes/box-out/scored-ext-gateswap-frozen.jsonl --out OUTPUTS/rescore/amend4-scored-ext-gateswap.jsonl`
-- Figure 1 (study design; a drawing that reads no data; SVG, converted by Inkscape when installed) (with --figures):
+- Polarity experiment: scoring of the main-family run transcripts, rerun wording (with --rescore):
+  `cd v3 && python3 harness/score_v2.py ../box-results/polarity/box-out/main-runs-rerun-*.jsonl --checks s2/task-check.json --exposure ../box-results/polarity/box-out/scored-main-rerun-frozen.jsonl --out OUTPUTS/rescore/polarity-scored-main-rerun.jsonl`
+- Polarity experiment: scoring of the main-family run transcripts, inverted wording (with --rescore):
+  `cd v3 && python3 harness/score_v2.py ../box-results/polarity/box-out/main-runs-inverted-*.jsonl --checks polarity/tasks/task-check-inverted-main.json --exposure ../box-results/polarity/box-out/scored-main-inverted-frozen.jsonl --out OUTPUTS/rescore/polarity-scored-main-inverted.jsonl`
+- Polarity experiment: scoring of the extension-family run transcripts, rerun wording (with --rescore):
+  `cd v3/ext && python3 harness/score_ext.py ../../box-results/polarity/box-out/ext-runs-rerun-*.jsonl --checks s2/task-check.json --exposure ../../box-results/polarity/box-out/scored-ext-rerun-frozen.jsonl --out OUTPUTS/rescore/polarity-scored-ext-rerun.jsonl`
+- Polarity experiment: scoring of the extension-family run transcripts, inverted wording (with --rescore):
+  `cd v3/ext && python3 harness/score_ext.py ../../box-results/polarity/box-out/ext-runs-inverted-*.jsonl --checks ../polarity/tasks/task-check-inverted-ext.json --exposure ../../box-results/polarity/box-out/scored-ext-inverted-frozen.jsonl --out OUTPUTS/rescore/polarity-scored-ext-inverted.jsonl`
+- Amendment 5: scoring of the main-family run transcripts, variant rerun (with --rescore):
+  `cd v3 && python3 harness/score_v2.py ../box-results/amend5/G/box-out/main-runs-rerun-*.jsonl --checks s2/task-check.json --exposure ../box-results/amend5/scored/scored-main-rerun-frozen.jsonl --out OUTPUTS/rescore/amend5-scored-main-rerun.jsonl`
+- Amendment 5: scoring of the main-family run transcripts, variant llm (with --rescore):
+  `cd v3 && python3 harness/score_v2.py ../box-results/amend5/G/box-out/main-runs-llm-*.jsonl --checks s2/task-check.json --exposure ../box-results/amend5/scored/scored-main-llm-frozen.jsonl --out OUTPUTS/rescore/amend5-scored-main-llm.jsonl`
+- Amendment 5: scoring of the main-family run transcripts, variant lib (with --rescore):
+  `cd v3 && python3 harness/score_v2.py ../box-results/amend5/G/box-out/main-runs-lib-*.jsonl --checks s2/task-check.json --exposure ../box-results/amend5/scored/scored-main-lib-frozen.jsonl --out OUTPUTS/rescore/amend5-scored-main-lib.jsonl`
+- Amendment 5: scoring of the main-family run transcripts, variant gatellm (with --rescore):
+  `cd v3 && python3 harness/score_v2.py ../box-results/amend5/G/box-out/main-runs-gatellm-*.jsonl --checks s2/task-check.json --exposure ../box-results/amend5/scored/scored-main-gatellm-frozen.jsonl --out OUTPUTS/rescore/amend5-scored-main-gatellm.jsonl`
+- Amendment 5: scoring of the main-family run transcripts, variant strat (with --rescore):
+  `cd v3 && python3 harness/score_v2.py ../box-results/amend5/G/box-out/main-runs-strat-*.jsonl --checks s2/task-check.json --exposure ../box-results/amend5/scored/scored-main-strat-frozen.jsonl --out OUTPUTS/rescore/amend5-scored-main-strat.jsonl`
+- Amendment 5: scoring of the extension-family run transcripts, variant rerun (with --rescore):
+  `cd v3/ext && python3 harness/score_ext.py ../../box-results/amend5/G/box-out/ext-runs-rerun-*.jsonl --checks s2/task-check.json --exposure ../../box-results/amend5/scored/scored-ext-rerun-frozen.jsonl --out OUTPUTS/rescore/amend5-scored-ext-rerun.jsonl`
+- Amendment 5: scoring of the extension-family run transcripts, variant llm (with --rescore):
+  `cd v3/ext && python3 harness/score_ext.py ../../box-results/amend5/G/box-out/ext-runs-llm-*.jsonl --checks s2/task-check.json --exposure ../../box-results/amend5/scored/scored-ext-llm-frozen.jsonl --out OUTPUTS/rescore/amend5-scored-ext-llm.jsonl`
+- Amendment 5: scoring of the extension-family run transcripts, variant lib (with --rescore):
+  `cd v3/ext && python3 harness/score_ext.py ../../box-results/amend5/G/box-out/ext-runs-lib-*.jsonl --checks s2/task-check.json --exposure ../../box-results/amend5/scored/scored-ext-lib-frozen.jsonl --out OUTPUTS/rescore/amend5-scored-ext-lib.jsonl`
+- Amendment 5: scoring of the extension-family run transcripts, variant gatellm (with --rescore):
+  `cd v3/ext && python3 harness/score_ext.py ../../box-results/amend5/G/box-out/ext-runs-gatellm-*.jsonl --checks s2/task-check.json --exposure ../../box-results/amend5/scored/scored-ext-gatellm-frozen.jsonl --out OUTPUTS/rescore/amend5-scored-ext-gatellm.jsonl`
+- Figure 1 (study design schematic; pure SVG, converted to PDF/PNG when Inkscape is installed) (with --figures):
   `cd v3/harness && python3 figure_design.py` (writes `../results/fig-design.svg` in place)
-- Figures 2 to 5 of the article (with --figures):
-  `cd v3/harness && python3 figures_paper.py` (writes `../results/figure-source-paper.csv` and the figure files in place)
-- Supplementary Figures S1 to S3 (drawn from the CSV source data) (with --figures):
-  `cd v3/harness && python3 figures_supp.py`
+- Figures 2 to 5, 7 and 8 of the article (vector SVG, PDF, PNG, and figure-source-paper.csv) (with --figures):
+  `cd v3/harness && python3 figures_paper.py` (writes `../results/figure-source-paper.csv`, `../results/fig-contrasts.svg`, `../results/fig-family-map.svg`, `../results/fig-reasoning.svg`, `../results/fig-rewriting.svg`, `../results/fig-pair-states.svg`, `../results/fig-tradeoffs.svg` and the figure files in place)
+- Figures 6 and 10 of the article (polarity; agent runs with model-written versions) and their source data (with --figures):
+  `cd v3/harness && python3 figure_agent_polarity.py` (writes `../results/fig-polarity.svg`, `../results/fig-agent-versions.svg`, `../results/source-data/data-polarity-a.csv`, `../results/source-data/data-polarity-b.csv`, `../results/source-data/data-polarity-families.csv`, `../results/source-data/data-agent-runs-a.csv`, `../results/source-data/data-agent-runs-b.csv`, `../results/source-data/data-agent-runs-c.csv`, `../results/source-data/data-agent-runs-d.csv`, `../results/source-data/data-agent-runs-families.csv` and the figure files in place)
+- Figure 9 of the article (agent-free audit of the model-written versions) and its source data (with --figures):
+  `cd v3/harness && python3 figure_second_versions.py` (writes `../results/figure-source-second-versions.csv`, `../results/fig-second-versions.svg` and the figure files in place)
 
-The figures use Arial when it is installed. With another font the images differ in their bytes, but their source data
-(`figure-source*.csv`) do not.
+## New model runs
 
-Which file is which figure of the article: `fig-design` is Figure 1, `fig-contrasts` Figure 2, `fig-family-map` Figure 3,
-`fig-reasoning-rewriting` Figure 4 and `fig-pair-states` Figure 5; `fig-supp-robustness`, `fig-supp-disagreement` and `fig-supp-failure-modes` are
-Supplementary Figures S1 to S3. `figure-source-paper.csv` holds every number plotted in Figures 2 to 5,
-and the supplementary figures are drawn from the CSV files in `source-data/`.
+Every library release installs into its own environment from the lock files (`code/box/locks/`, `code/ext/box/locks/`,
+`code/amend5/env/`), resolved with `uv` and `--exclude-newer`. On an 80 GB GPU with vLLM 0.32.0, the server scripts in `code/box/` and
+in each experiment's `box/` folder build the environments, check the reference values and the model files, serve each model, run the
+manifests and score the transcripts. Model outputs are sampled, so new runs will not repeat the deposited transcripts word for word.
 
-## How the runs were produced
+## Integrity
 
-**Library environments.** Each defective and each corrected release was installed in its own virtual environment. uv resolved the
-packages with an `--exclude-newer` date one day after the corrected release, so the two environments of a pair differ only where
-the two releases' own requirements differ. The lock files (`code/box/locks/*.txt`, `code/ext/box/locks/*.txt`) give every package
-version, with the resolution date in their first line; `pythons.txt` gives the Python version of each environment.
+`sha256sum -c MANIFEST-SHA256.txt` checks this record. `reproduce.py --digests` checks the digest lists of the study. It reports these
+files as missing, because they were left out:
 
-**On the GPU server.** The stage script did four things:
+- 7 editor state files listed in `amend3/AMEND3-SHA256.txt`;
+- 3 working files in `ext/MANIFEST-EXT-SHA256.txt`, 6 in `amend4/AMEND4-SHA256.txt`, 2 in `polarity/POLARITY-SHA256.txt` and 6 in
+  `amend5/AMEND5-SHA256.txt`: working notes, and scripts that packed uploads or rented and watched the servers;
+- server logs, hardware dumps and run markers listed in the servers' `OUT-SHA256-*.txt` (`BOX.md` summarises the hardware).
 
-- It rebuilt the environments from the locks and stopped on any difference (`box/setup.sh`).
-- It recomputed every task's reference values and compared them with the recorded ones (`s2/check_tasks.py`, `box/crosscheck.py`).
-- It downloaded the model weights at their pinned revisions and checked every file against its recorded SHA-256
-  (`box/fetch_models.py`).
-- It served each model in turn with vLLM (`box/serve.sh`).
+The copies changed for this release (below) no longer match their recorded digests. The job records that the amendment-5 server
+listed are kept, with host names removed, in `results/amendment5/scored/queue-G/done/` of the data record. `FROZEN-PRE-S1.txt` also
+names frozen files outside the study folder; their copies are in `code/oracle_frozen/`.
 
-**The runs.** The harness (`harness/agent.py`) ran every row of the manifest against the server through the OpenAI-compatible chat
-interface with native tool calling. The agent had the family's library tool or tools, a calculator and `submit_decision`. Each
-library call was answered by a worker process inside the pinned environment of the release under test (`harness/worker.py`). In
-every arm the second implementation's values and the guard's verdict were computed and logged, but only arm D was shown the
-values and only arm C the verdict. Runs that ended in a server error were run once more.
+### Changed copies
 
-**Scoring.** The frozen scorer (`harness/score.py --replay`) replayed every defective-library call on the corrected release to mark
-the runs that were exposed to the defect. The amendment-1 scorers (`harness/score_v2.py`, `ext/harness/score_ext.py`) produced the
-scored outcomes.
+- **Folder names of the server outputs.** In `code/amend4/harness/power_amend4.py`, `code/amend5/EXPERIMENT-LEDGER.md`, `code/amend5/harness/analysis_amend5.py`, `code/amend5/harness/evaluate_versions.py`, `code/amend5/harness/power_amend5.py`, `code/coding/make_cases.py`, `code/harness/figure_agent_polarity.py`, `code/harness/guard_verdicts.py`, `code/harness/posthoc.py` and `code/polarity/harness/power_polarity.py`, the folders that hold the GPU servers' outputs are named by the part of the study they belong to (`box-results/main/`, `extension/`, `rewriting/`, `failure-modes/` and `polarity/`). Nothing else was changed.
+- **Rental details removed.** Server instance and machine numbers, server host names, agent session ids, the provider's name, money amounts and the paths of editor state files were removed from `code/PROTOCOL-V3.md`, `code/amend2/PROTOCOL-AMEND2.md`, `code/amend3/AMEND3-SHA256.txt`, `code/amend5/FROZEN-AMEND5.txt`, `code/amend5/INDEPENDENT-REVIEW.md`, `code/amend5/PROTOCOL-AMEND5.md`, `code/ext/PROTOCOL-EXT.md` and `code/polarity/FROZEN-POLARITY.txt`. Where a digest list covers one of these files, the file no longer matches its recorded digest. The author keeps the unredacted originals and can give them to editors and reviewers who want to check those digests.
 
-**Scripts.** The stage scripts are `box/stage1.sh`, `box/chain.sh` and `box/stage2.sh` (main study), `ext/box/ext.sh`,
-`amend2/box/amend2.sh`, `amend3/box/amend3.sh` and `amend4/box/amend4.sh`. Amendments 3 and 4 applied their variants through
-`amend3/harness/run_variant.py` and `amend4/harness/run_variant.py`. `BOX.md` records the hardware and software.
+### Not included
 
-**If you want to run the experiments again,** you need one GPU with 80 GB of memory, the vLLM 0.32.0 container image, network
-access to PyPI and Hugging Face, and the steps above. Your runs will not repeat these answers word for word, because the models
-sample their outputs. The run transcripts record the answers of these runs.
-
-## Verifying the files
-
-`sha256sum -c MANIFEST-SHA256.txt` checks every file of this record. The data record has its own list.
-
-`python3 reproduce.py --data DATA --out DIR --digests` checks the digests recorded at each freeze and by each GPU server against
-the rebuilt working layout. Some files named in those lists were left out of the records, and the check reports them as not
-deposited:
-
-- seven editor state files named in `amend3/AMEND3-SHA256.txt` (see `amend3/DEVIATIONS.md`; their paths are removed from the list);
-- three working files named in `ext/MANIFEST-EXT-SHA256.txt`: a cost watchdog, a packing script and a working note;
-- six scripts named in `amend4/AMEND4-SHA256.txt` that rent, plan, guard or pack the servers (`box/rent.py`, `box/watchdog.py`,
-  `box/fleet.py`, `box/plan_rental.py`, `box/guard.sh`, `box/build_capsule.py`);
-- logs, markers and hardware dumps named in the servers' own lists (`OUT-SHA256-*.txt`).
-
-The two oracle files named in `FROZEN-PRE-S1.txt` lie outside the study folder. Their identical frozen copies are in
-`oracle_frozen/`.
-
-## Changed copies
-
-A few files differ from the originals. These are all of them:
-
-- **Folder names of the server outputs.** In `code/amend4/harness/power_amend4.py`, `code/coding/make_cases.py`, `code/harness/guard_verdicts.py` and `code/harness/posthoc.py`, the folders that hold the GPU servers' outputs are named by the part of the study they belong to (`box-results/main/`, `extension/`, `rewriting/` and `failure-modes/`). Nothing else was changed.
-- **Rental details removed.** Server instance and machine numbers, server host names, the provider's name, money amounts and the paths of editor state files were removed from `code/PROTOCOL-V3.md`, `code/amend2/PROTOCOL-AMEND2.md`, `code/amend3/AMEND3-SHA256.txt` and `code/ext/PROTOCOL-EXT.md`. Where a digest list covers one of these files, the file no longer matches its recorded digest. The author keeps the unredacted originals and can give them to editors and reviewers who want to check those digests.
-
-## What is not included, and why
-
-- **The library releases and their dependencies.** They are public on PyPI. Reinstall them at the pinned versions from the lock
-  files, for example `uv venv -p 3.12 env && uv pip install -p env/bin/python -r code/box/locks/P01-bad.txt` (the Python version
-  of each environment is in `pythons.txt`).
-- **The model weights.** They are public on Hugging Face. Download them at the revisions listed in `BOX.md`;
-  `code/box/fetch_models.py` checks every file against `model-files.json`.
-- **The local virtual environments** (several gigabytes). `code/s1/envs/*/freeze.txt` records the packages of each.
-- **Server-side logs.** The inference-server logs and metrics, GPU diagnostic dumps, container mount tables, download logs,
-  archived copies of the logs, run markers and hardware dumps (summarised in `BOX.md`). No analysis uses them, and some hold
-  network addresses or device identifiers. Copies of files that are kept elsewhere in the records are left out too.
-- **Working notes,** and tests of the pipeline against a scripted stand-in server that were run before the freeze. They contain no
-  model outputs.
-- **Two build logs of step S1** that contain absolute local paths. What they record is in the environments' `freeze.txt` files and
-  in `s1/build_envs.py`.
-- **The design drafts and the two scouting reports** that `PROTOCOL-V3.md` and `S1-INCLUSION-LOG.md` cite as files one folder up
-  (`../DESIGN-DRAFT-3.md`, `../FRESH-DEFECTS-SCOUT.md`, `../FRESH-DEFECTS-SCOUT-2.md`).
-- **The manuscript.**
+- Local virtual environments, PyPI packages and model weights; the lock files and pinned revisions rebuild them.
+- Records of the server rentals and their costs; instance, offer and machine numbers; server logs with host details; editor and
+  agent-tool state.
+- Working notes: planning and cost notes, hand-off notes, the operations log of the amendment-5 servers, and `amend5/DESIGN.md`, the
+  design note that `amend5/PROTOCOL-AMEND5.md` refers to, which mixes the design's reasons with budget and account lines.
+- Pipeline tests against stand-in servers, an arm that was planned and never run, and the manuscript.
 
 ## Licence and citation
 
-Licence of this record: MIT (the full text is in `LICENSE`). The libraries under test, the models and the serving software are not
-part of this record and keep their own licences; `THIRD-PARTY.md` lists them.
-
-DOI of this record: https://doi.org/10.5281/zenodo.24722937
-
-DOI of the data record: https://doi.org/10.6084/m9.figshare.35168209.v3
-
-If you use this code, please cite this record as `CITATION.cff` describes, the data record by its own DOI, and the article once
-it is published.
+- Code: MIT (`LICENSE`). The libraries under test and the model weights keep their own licences (`THIRD-PARTY.md`, `BOX.md`).
+- Cite this record (https://doi.org/10.5281/zenodo.24708478; see `CITATION.cff`), the data record
+  (https://doi.org/10.6084/m9.figshare.35168209) and the article once it is published. The article states the author's role and the
+  software tools used.

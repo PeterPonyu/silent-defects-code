@@ -43,9 +43,9 @@ def mark(ax, x, y, t, style):
 
 # ------------------------------------------------------------------------------------------------ S1
 def robustness():
-    h4, r4 = table('table-S3b')
-    h5, r5 = table('table-S4b')
-    _, r5d = table('table-S4d')
+    h4, r4 = table('data-main-b')
+    h5, r5 = table('data-extension-b')
+    _, r5d = table('data-extension-d')
     _, r6 = table('data-sensitivity-main')
     _, r7 = table('data-sensitivity-extension')
     _, r11 = table('data-posthoc-a')

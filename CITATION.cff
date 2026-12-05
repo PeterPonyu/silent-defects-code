@@ -1,31 +1,31 @@
 cff-version: 1.2.0
-message: "If you use this code, please cite this record and the article it accompanies. The data record has its own DOI."
+message: "If you use this software or study material, please cite this code record, the companion figshare data record, and the accompanying journal article."
 type: software
 title: "Silent defects in engineering libraries and wrong decisions by tool-using language-model agents: code and study materials"
-version: "1.0.3"
+version: "1.0.4"
 authors:
   - family-names: Fu
     given-names: Zeyu
     affiliation: "State Key Laboratory of Trauma and Chemical Poisoning, Institute of Combined Injury, College of Preventive Medicine, Army Medical University, Chongqing, China"
-doi: "10.5281/zenodo.24722937"
+doi: "10.5281/zenodo.24708478"
 repository-code: "https://github.com/PeterPonyu/silent-defects-code"
 license: MIT
 abstract: >-
-  What does a language-model agent decide when the engineering library it calls returns a wrong value and gives no warning? These are
-  the code and the materials behind a study of that question. Three open-weight models worked through engineering decision tasks
-  with defective and corrected releases of Python engineering libraries, under four conditions: neutral instructions, checking
-  instructions, a guard built on physical identities, and the values of an independent second implementation. The record holds the
-  defect corpus with pinned environment specifications, the tasks with acceptance criteria and reference computations, the second
-  implementations, the guard's identities and attribution rule, the checking instructions, the agent harness, the protocols with
-  the digests recorded at each freeze, the records of deviations, the codebook of the transcript coding, and
-  the analysis and figure code. The protocols were fixed before their runs, except the last, which ran as drafted; none was registered publicly. This record holds source code and documents only: the scored outcomes,
-  the analysis outputs, the run manifests, the task texts and the full run transcripts are a separate data record.
+  Code and study materials for a study of wrong engineering acceptance decisions by tool-using open-weight language-model agents when
+  a Python library returns a plausible wrong value without a warning. Nineteen real silent defects from 13 libraries are paired with
+  their corrected releases. Seven experiments with 25,326 scored runs compare neutral instructions, engineering checking instructions,
+  a thermodynamic identity guard, a second implementation and a 1 % tool-layer gate, test robustness to the agent and the task, and
+  replace the second implementation with versions written by language models and with existing alternative libraries. The record
+  holds the pinned environments, defect reproductions, tasks, second implementations, identity guard, agent harness and scorers,
+  protocols with their digest lists, blind specifications, alternative-library adapters, and the analysis, figure and reproduction
+  scripts. Scored outcomes, analyses, figures, model-written versions and full run transcripts are in the companion figshare data
+  record (https://doi.org/10.6084/m9.figshare.35168209).
 keywords:
   - language-model agents
   - tool use
-  - software defects
+  - silent software defects
   - engineering libraries
-  - engineering decisions
+  - engineering decision support
   - design diversity
   - reproducibility
 references:
@@ -34,4 +34,5 @@ references:
     authors:
       - family-names: Fu
         given-names: Zeyu
-    doi: "10.6084/m9.figshare.35168209.v3"
+    doi: "10.6084/m9.figshare.35168209"
+    url: "https://doi.org/10.6084/m9.figshare.35168209"

@@ -1,0 +1,4 @@
+Freeze   2026-12-05T06:06:09Z UTC
+SHA-256 of POLARITY-SHA256.txt   24ec7e36fba7a6638ba73dd8b3c74e01eb10752657dbe56d690ad3752186e049
+SHA-256 of PROTOCOL-POLARITY.md   bdb4b6fc28d64ebbd9e7bf14089236fd890c0f13b522c6c161fb2b499a72827a
+44 files listed. The author approved the design and the 38 question pairs before this record. No run of this experiment had started; its spend was [amount removed].
