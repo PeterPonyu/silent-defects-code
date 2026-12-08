@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software or study material, please cite this code record, the companion figshare data record, and the accompanying journal article."
 type: software
 title: "Silent defects in engineering libraries and wrong decisions by tool-using language-model agents: code and study materials"
-version: "1.0.4"
+version: "1.0.5"
 authors:
   - family-names: Fu
     given-names: Zeyu

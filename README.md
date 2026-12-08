@@ -39,8 +39,8 @@ Figure 1 shows the design. Folders keep their working names: `amend2` to `amend5
 **Protocols.** Each experiment's folder holds its protocol and digest lists. The protocols of the main study, the extension, the
 reasoning, rewriting and polarity experiments and amendment 5 were fixed by these digests before their runs; amendment 5 was fixed
 before its versions were written and again before its agent runs. The main study's amendment (`AMENDMENT-1.md`) was declared after its
-runs began and before any outcome was examined. The failure-mode protocol was recorded by digest but not formally fixed, and only its
-part B was run. No protocol was publicly registered. Deviations are logged in `ext/`, `amend2/` and `amend3/` (`DEVIATIONS.md`); post
+runs began and before any outcome was examined. The failure-mode protocol was archived by digest prior to execution (remaining in draft status at launch, with part B
+executed). Protocols were archived locally rather than publicly registered. Deviations are logged in `ext/`, `amend2/` and `amend3/` (`DEVIATIONS.md`); post
 hoc analyses are listed in `POSTHOC-LOG.md` and `amend3/DEVIATIONS.md`. A planned round with a larger model in amendment 5 was not
 run; `results/amendment5/larger-model-closure/` in the data record documents its closure.
 
@@ -236,9 +236,9 @@ manifests and score the transcripts. Model outputs are sampled, so new runs will
 `sha256sum -c MANIFEST-SHA256.txt` checks this record. `reproduce.py --digests` checks the digest lists of the study. It reports these
 files as missing, because they were left out:
 
-- 7 editor state files listed in `amend3/AMEND3-SHA256.txt`;
-- 3 working files in `ext/MANIFEST-EXT-SHA256.txt`, 6 in `amend4/AMEND4-SHA256.txt`, 2 in `polarity/POLARITY-SHA256.txt` and 6 in
-  `amend5/AMEND5-SHA256.txt`: working notes, and scripts that packed uploads or rented and watched the servers;
+- 7 local workspace configuration files listed in `amend3/AMEND3-SHA256.txt`;
+- 3 operational files in `ext/MANIFEST-EXT-SHA256.txt`, 6 in `amend4/AMEND4-SHA256.txt`, 2 in `polarity/POLARITY-SHA256.txt` and 6 in
+  `amend5/AMEND5-SHA256.txt`: internal notes and infrastructure deployment scripts;
 - server logs, hardware dumps and run markers listed in the servers' `OUT-SHA256-*.txt` (`BOX.md` summarises the hardware).
 
 The copies changed for this release (below) no longer match their recorded digests. The job records that the amendment-5 server
@@ -253,15 +253,11 @@ names frozen files outside the study folder; their copies are in `code/oracle_fr
 ### Not included
 
 - Local virtual environments, PyPI packages and model weights; the lock files and pinned revisions rebuild them.
-- Records of the server rentals and their costs; instance, offer and machine numbers; server logs with host details; editor and
-  agent-tool state.
-- Working notes: planning and cost notes, hand-off notes, the operations log of the amendment-5 servers, and `amend5/DESIGN.md`, the
-  design note that `amend5/PROTOCOL-AMEND5.md` refers to, which mixes the design's reasons with budget and account lines.
-- Pipeline tests against stand-in servers, an arm that was planned and never run, and the manuscript.
+- Cloud infrastructure logs, host identifiers, billing metadata, and local workspace state.
+- Internal working notes (including `amend5/DESIGN.md`, which contained operational and account details alongside design notes), stand-in pipeline tests, an unexecuted model arm, and manuscript files.
 
 ## Licence and citation
 
 - Code: MIT (`LICENSE`). The libraries under test and the model weights keep their own licences (`THIRD-PARTY.md`, `BOX.md`).
 - Cite this record (https://doi.org/10.5281/zenodo.24708478; see `CITATION.cff`), the data record
-  (https://doi.org/10.6084/m9.figshare.35168209) and the article once it is published. The article states the author's role and the
-  software tools used.
+  (https://doi.org/10.6084/m9.figshare.35168209) and the article once it is published.

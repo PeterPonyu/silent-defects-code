@@ -28,14 +28,15 @@ ALL_NAMES = {**NAMES, **EXT_NAMES}
 
 FIGURES = [
     (1, 'fig-design',
-     'Study architecture, paired defect-family design, agent–tool interface, and full experimental programme',
-     'Schematic of the paired release design (a), one agent run with the four control arms and the gate (b), '
-     'and the seven experiments grouped by what they test (c).'),
+     'Study design: defect families, decision tasks, one agent run and the experimental programme',
+     'Defect families with their release pairs and second implementation (a), decision tasks and the acceptance '
+     'threshold (b), one agent run with the four control arms and the gate (c), and the seven experiments grouped '
+     'by what they test, with the break-even rule (d).'),
     (2, 'fig-contrasts',
      'Effect, cost, and sensitivity of checking instructions, identity guard, and second implementation',
      'Defective-release wrong decisions across arms A–D in the 12 main and 7 extension families with per-model rates '
      'and exact counts (a), primary and ingredient contrasts with Holm-adjusted sign-flip p-values (b), clean-work cost '
-     'against the 5-point bound (c), and robustness across 16 sensitivity analyses plus the 13-library leave-one-library-out range (d).'),
+     'against the 5-point bound (c), and robustness across 14 sensitivity analyses plus the 13-library leave-one-library-out range (d).'),
     (3, 'fig-family-map',
      'Family-level fault propagation, task-class warnings, exposure, and retrospective mechanical-rule benchmarks',
      'Wrong-decision heatmap for all 19 families across arms A–D with guard coverage markers (a), unsafe vs conservative '
@@ -59,7 +60,7 @@ FIGURES = [
      'Imposed failure modes of a redundant pair, tool-layer gating, and subgroup/secondary contrasts',
      'Full outcome composition across five imposed states of the two channels with exact W/H/I/C counts of 342 runs (a), '
      'the four Holm-adjusted primary tests with Main, Extension, and 13-family exact-agreement subgroup markers (b), '
-     'key unadjusted secondary contrasts across 19 families (c), and agent behavior after the gate withheld at least one result (d).'),
+     'key unadjusted secondary contrasts across 19 families (c), and agent behaviour after the gate withheld at least one result (d).'),
     (8, 'fig-tradeoffs',
      'Operational trade-offs: stop-and-refer tolerance replay and assumed identical-copy sensitivity curves',
      'Post hoc stop-and-refer replay over logged main-study calls showing residual wrong decisions not escalated (a) and '
@@ -74,7 +75,7 @@ FIGURES = [
     (10, 'fig-agent-versions',
      'Agent runs with model-written versions, alternative libraries and a 1 % gate',
      'Outcome composition with both releases for arm B, arm D with the correct second implementation, a drawn written '
-     'version, a drawn library version, and the gate (a), primary tests P1–P4 with main and extension estimates (b), '
+     'version, a drawn library version, and the gate (a), primary tests with main and extension estimates (b), '
      'secondary contrasts (c), and wrong decisions by the state of the drawn written version (d).'),
 ]
 
@@ -220,13 +221,13 @@ These UTF-8 CSV files hold the source data of every numerical figure panel in th
 | `data-copy-scenarios.csv` | Assumed identical-copy sensitivity scenarios (modelled β thresholds, not measured failure rates) | Fig. 8c |
 | `data-sensitivity-main.csv`, `data-sensitivity-extension.csv`, `data-posthoc-a.csv` | Pre-specified and post hoc sensitivity contrasts for B−A, C−A, and D−A | Fig. 2d |
 | `data-rewriting-a.csv` – `data-rewriting-g.csv` | Complete task-rewriting and arm-D variant tables by model and release | Fig. 5, Table S4 |
-| `data-coding.csv` | Primary reasoning codes and behavioral flags for the 42 erroneous arm-D runs | Fig. 5d |
+| `data-coding.csv` | Primary reasoning codes and behavioural flags for the 42 erroneous arm-D runs | Fig. 5d |
 | `data-failure-modes-a.csv` – `data-failure-modes-e.csv` | Primary, subgroup, secondary, and post-gate contrasts for the failure-mode experiment | Fig. 7, Table S4 |
 | `data-gate-replay-a.csv` – `data-gate-replay-c.csv` | Post hoc stop-and-refer replay across 1 %, 5 %, and 10 % tolerances | Fig. 8a–b |
 | `data-mechanical-replay.csv` | Retrospective replay of three fixed decision rules across all 4,104 original runs (8,499 library calls) | Fig. 3d |
 | `data-leave-one-library-out.csv` | Leave-one-library-out contrasts across all 13 studied Python libraries | Fig. 2d |
 | `data-second-versions-summary.csv`, `data-second-versions-families.csv`, `data-second-versions-usability.csv` | Agent-free audit of 475 writer requests (284 usable modules), 33 alternative-library adapters, coincident-failure excess, and release timing | Fig. 9 |
-| `data-releases.csv`, `data-posthoc-b.csv`, `data-posthoc-c.csv` | Release metadata, value-accuracy audit, and guard-verdict audit | Notes S1, S3 |
+| `data-releases.csv`, `data-posthoc-b.csv`, `data-posthoc-c.csv` | Release metadata; extension and pooled 19-family task-class breakdowns (`Unsafe` vs `Conservative`; value-accuracy and guard-verdict audits are in `../value-audit.json` and `../guard-verdicts.json`) | Fig. 3b, Notes S1, S3, S4 |
 | `data-agent-runs-a.csv` – `data-agent-runs-d.csv`, `data-agent-runs-families.csv`, `data-breakeven.csv` | Agent runs with model-written versions, library versions and the gate: outcome counts, primary tests with main and extension estimates, secondary contrasts, outcomes by drawn version state, per-family primary values | Fig. 10, Table 2, Table S4, Note S6 |
 | `data-polarity-a.csv`, `data-polarity-b.csv`, `data-polarity-families.csv` | Polarity-inverted replication: cell rates by class, wording and arm with per-model rates, primary and secondary contrasts, per-family primary values | Fig. 6, Table S4, Note S4 |
 """

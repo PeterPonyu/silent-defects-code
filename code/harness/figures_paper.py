@@ -376,17 +376,18 @@ def fig_contrasts():
     for i, a in enumerate(ARMS):
         mw, mn = main_counts[a]
         ew, en = ext_counts[a]
-        ax.text(i, 99.5, f'{mw}/{mn}', ha='center', va='center', fontsize=FS_NUM, color=C_MAIN)
-        ax.text(i, 93.0, f'{ew}/{en}', ha='center', va='center', fontsize=FS_NUM, color=C_EXT)
-    ax.text(-0.56, 99.5, 'M', ha='left', va='center', fontsize=FS_NUM, color=C_MAIN)
-    ax.text(-0.56, 93.0, 'E', ha='left', va='center', fontsize=FS_NUM, color=C_EXT)
+        ax.text(i, 113.0, f'{mw}/{mn}', ha='center', va='center', fontsize=FS_NUM, color=C_MAIN)
+        ax.text(i, 106.5, f'{ew}/{en}', ha='center', va='center', fontsize=FS_NUM, color=C_EXT)
+    ax.text(-0.56, 113.0, 'M', ha='left', va='center', fontsize=FS_NUM, color=C_MAIN)
+    ax.text(-0.56, 106.5, 'E', ha='left', va='center', fontsize=FS_NUM, color=C_EXT)
 
     ax.set_xticks(range(4))
     ax.set_xticklabels(['A\nBase', 'B\nChecking', 'C\n+ Guard', 'D\n+ 2nd value'], fontsize=FS_TICK, linespacing=1.05)
     ax.tick_params(axis='x', length=0, pad=2.5)
     ax.set_xlim(-0.58, 3.52)
-    ax.set_ylim(-3, 104)
+    ax.set_ylim(-3, 117)                    # the count rows sit above the 100 % line, clear of the scale
     ax.set_yticks([0, 20, 40, 60, 80, 100])
+    ax.spines['left'].set_bounds(-3, 100)
     ax.tick_params(axis='y', labelsize=FS_TICK)
     ax.set_ylabel('Wrong decisions (%)', fontsize=FS_AXIS, labelpad=1.5)
     ax.grid(axis='y', color=GRID, linewidth=0.55, zorder=0)
@@ -424,10 +425,10 @@ def fig_contrasts():
     ys_b, y = [], 0.0
     for item in rows_b:
         if item is None:      # primary contrasts above, ingredient contrasts below
-            ax.axhline(y + 0.35, color=SPINE, linewidth=0.5, linestyle=':', zorder=1)
-            ax.text(-22.0, y + 0.35, '−20 pp margin', fontsize=FS_NOTE, color=C_REF, ha='right', va='center',
+            ax.axhline(y + 0.2, color=SPINE, linewidth=0.5, linestyle=':', zorder=1)
+            ax.text(-23.0, y + 0.2, '−20 pp margin', fontsize=FS_NOTE, color=C_REF, ha='right', va='center',
                     bbox=dict(fc=BAND, ec='none', pad=0.3))
-            y -= 0.3
+            y -= 0.6
             continue
         lab, cm, ce, cp = item
         for c, col, filled, dy, mk, sz, tag in (
@@ -1172,7 +1173,7 @@ def fig_rewriting():
     ax.set_yticklabels([short_code.get(r[0], r[0]) for r in keep], fontsize=FS_TICK)
     ax.tick_params(axis='y', length=0, pad=2.0)
     ax.set_ylim(len(keep) + 0.55, 0.5)
-    ax.set_xlim(-1.0, 27)
+    ax.set_xlim(-2.4, 27)                   # recheck diamonds at 0 stay clear of the axis line
     ax.set_xticks([0, 10, 20])
     ax.set_xlabel('Runs (of 42; κ = 0.88)', fontsize=FS_AXIS, labelpad=1.2)
     ax.grid(axis='x', color=GRID, linewidth=0.5, zorder=0)
@@ -1372,7 +1373,7 @@ def fig_pair_states():
     ax.set_yticklabels([short_release(l) for l in sec_labels], fontsize=FS_TICK)
     ax.tick_params(axis='y', length=0, pad=2.0)
     ax.set_ylim(HC, 0.0)
-    ax.set_xlim(-72, 82)
+    ax.set_xlim(-80, 82)                    # the arm-D interval reaches about -71
     ax.set_xticks([-50, 0, 50])
     ax.set_xlabel('Difference (percentage points)', fontsize=FS_AXIS, labelpad=1.2)
     ax.grid(axis='x', color=GRID, linewidth=0.5, zorder=0)

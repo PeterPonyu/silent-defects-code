@@ -145,10 +145,10 @@ def fig_agent_versions():
     ax = axmm(fig, XP, YB0, WB, HB)
     tr = ax.get_yaxis_transform()
     X_PTS, X_RAW, X_ADJ = (126.0 - XP) / WB, (138.0 - XP) / WB, (149.5 - XP) / WB
-    tests = [('P1', f'P1 Written {MINUS} arm B (wrong, def.)', 'band'),
-             ('P2', f'P2 Written {MINUS} arm D (wrong, def.)', 'band'),
-             ('P3', f'P3 Written {MINUS} arm B (not correct, cor.)', 'bound'),
-             ('P4', f'P4 Right {MINUS} copying draws (wrong, def.)', 'band')]
+    tests = [('P1', f'Written {MINUS} arm B (wrong, def.)', 'band'),
+             ('P2', f'Written {MINUS} arm D (wrong, def.)', 'band'),
+             ('P3', f'Written {MINUS} arm B (not correct, cor.)', 'bound'),
+             ('P4', f'Right {MINUS} copying draws (wrong, def.)', 'band')]
     vgrid(ax, [-40, -20, 0, 20], ROW, HB)              # grid and zero line stop below the head row
     yb = []
     for i, (key, lab, mark) in enumerate(tests):
@@ -264,7 +264,7 @@ def fig_agent_versions():
     ax.set_yticklabels([s[1] for s in states], fontsize=FS_TICK)
     ax.tick_params(axis='y', length=0, pad=2.0)
     ax.set_ylim(HD, 0.0)
-    ax.set_xlim(0, 100)
+    ax.set_xlim(-3, 100)                    # markers at 0 % stay clear of the axis line
     ax.set_xticks([0, 25, 50, 75, 100])
     ax.spines['left'].set_bounds(ROW, HD)
     ax.set_xlabel('Wrong decisions (%)', fontsize=FS_AXIS, labelpad=1.2)
@@ -366,8 +366,8 @@ def fig_polarity():
     title_b = 'Polarity and class contrasts (band = ±10 pts)'
     phead(fig, 0.5, Yb, 'b', title_b)
     pr, sc = R['primary'], R['secondary']
-    rows_b = [('P1 Polarity, arm A', pr['P1_polarity_armA'], True),
-              ('P2 Class, arm A', pr['P2_class_armA'], True),
+    rows_b = [('Polarity, arm A', pr['P1_polarity_armA'], True),
+              ('Class, arm A', pr['P2_class_armA'], True),
               ('Polarity, arm D', sc['P1_polarity_armD'], False),
               ('Class, arm D', sc['P2_class_armD'], False),
               ('Polarity, both arms', sc['P1_polarity_pooled_arms'], False),
@@ -409,7 +409,7 @@ def fig_polarity():
     # --- Panel c: the second value under both wordings (head row: the note fills the title line)
     Yc = YB0 + HB + GAP_X
     phead(fig, 0.5, Yc, 'c', 'Second value (arm D) under both wordings', 'Dashed = 20-pt minimum effect', right_mm=149.5)
-    rows_c = [(f'P3 D {MINUS} A, inverted wording', pr['P3_D_minus_A_inverted'], True),
+    rows_c = [(f'D {MINUS} A, inverted wording', pr['P3_D_minus_A_inverted'], True),
               (f'D {MINUS} A, original wording', sc['D_minus_A_original_wording'], False),
               (f'Inverted {MINUS} original (D {MINUS} A)', sc['D_minus_A_inverted_minus_original'], False)]
     HC = ROW + len(rows_c) * ROW
