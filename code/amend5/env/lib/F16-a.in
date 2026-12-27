@@ -1,0 +1,7 @@
+# A5-LIB-F16-a. CPython 3.12. Pins, bounds and reasons: ../PACKAGES.md
+parmesan==2.1.1
+dolfyn==1.3.0
+# bounds
+numpy<2
+scipy<1.14
+setuptools<81

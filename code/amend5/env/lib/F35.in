@@ -1,0 +1,4 @@
+# A5-LIB-F35. CPython 3.12. Pins, bounds and reasons: ../PACKAGES.md
+unyt==3.1.0
+quantities==0.16.4
+cf-units==3.3.1

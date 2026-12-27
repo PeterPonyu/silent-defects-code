@@ -1,0 +1,10 @@
+be51f18a07491a078e36c86df7c9eefdd5a1833252ac4960eedc291b3725d417  ./box/amend2.sh
+0c642fea8e7df4f248af3db5e887bf100c1e3e2490a917baef8a0d5363b338f1  ./box/collect.sh
+39be928a1b96aafa2e7ad24deef5ddeb8d8fd2e7dc0a94c5f45f693cb11277f6  ./box/fetch_models.py
+0ddb60f1633b75c559711b18562bdda7fda31084f2e2db787e087033ab93d2c5  ./box/model-files.json
+ac501e78dee41ef1e10fdaf557defdc13654e7d772e18ff2092662dcc2404de4  ./box/serve_new.sh
+f6af20b2414e025427bcf213cfc2d2e8f2663c543c52191a24ae0a0dc2ab8b93  ./harness/analysis_amend2.py
+d1e8d24cab900c4b86db002fe1739b0a2e7b9e008a4fb219b68626dfff20f7c9  ./harness/models-amend2.json
+13b2e6468c5959c3b80d1afdd9105e55de6187942dd1af811df04cad2cc2793e  ./manifest-ext-AD.jsonl
+14e6111170bbd22ff5ec18f5a25672bf0ed78e2f43f555458c8df5c6ad3d1ae7  ./manifest-main-AD.jsonl
+b49a48ed7419a1084402467dafcad90c9b2b27e68be3c0ca7f00847a726827bf  ./PROTOCOL-AMEND2.md

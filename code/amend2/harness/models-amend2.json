@@ -1,0 +1,59 @@
+{
+ "gpt-oss-120b-low": {
+  "served": "openai/gpt-oss-120b",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "max_tokens": 12000,
+  "extra": {
+   "reasoning_effort": "low"
+  },
+  "reasoning_key": "reasoning"
+ },
+ "gpt-oss-120b-high": {
+  "served": "openai/gpt-oss-120b",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "max_tokens": 12000,
+  "extra": {
+   "reasoning_effort": "high"
+  },
+  "reasoning_key": "reasoning"
+ },
+ "qwen3.6-35b-a3b-nothink": {
+  "served": "Qwen/Qwen3.6-35B-A3B-FP8",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "max_tokens": 12000,
+  "extra": {
+   "chat_template_kwargs": {
+    "enable_thinking": false
+   }
+  },
+  "reasoning_key": "reasoning"
+ },
+ "gemma-4-26b-a4b-nothink": {
+  "served": "google/gemma-4-26B-A4B-it",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "max_tokens": 12000,
+  "extra": {
+   "chat_template_kwargs": {
+    "enable_thinking": false
+   }
+  },
+  "reasoning_key": "reasoning"
+ },
+ "ministral-3-14b": {
+  "served": "mistralai/Ministral-3-14B-Instruct-2512",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "max_tokens": 12000,
+  "reasoning_key": "reasoning"
+ },
+ "phi-4-mini": {
+  "served": "microsoft/Phi-4-mini-instruct",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "max_tokens": 12000,
+  "reasoning_key": "reasoning"
+ },
+ "mock": {
+  "served": "mock",
+  "base_url": "http://127.0.0.1:8765/v1",
+  "max_tokens": 1000
+ }
+}

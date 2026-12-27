@@ -1,0 +1,4 @@
+# A5-LIB-F37. CPython 3.12. Pins, bounds and reasons: ../PACKAGES.md
+WISDEM-pyFrame3DD==1.1.1
+opensees==0.1.21
+xara==0.0.12

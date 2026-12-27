@@ -1,0 +1,7 @@
+# exclude-newer 2026-10-20
+flexcache==0.3
+flexparser==0.4
+numpy==2.5.4
+pint==0.26.1
+platformdirs==4.13.5
+typing-extensions==4.16.0

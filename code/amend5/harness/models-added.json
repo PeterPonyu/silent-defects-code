@@ -1,0 +1,7 @@
+{
+  "qwen3-235b-a22b-instruct-2507": {
+    "served": "Qwen/Qwen3-235B-A22B-Instruct-2507-FP8",
+    "base_url": "http://127.0.0.1:8000/v1",
+    "max_tokens": 12000
+  }
+}

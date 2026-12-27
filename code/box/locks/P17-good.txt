@@ -1,0 +1,4 @@
+# exclude-newer 2024-05-03
+iapws==1.5.4
+numpy==1.26.4
+scipy==1.13.0

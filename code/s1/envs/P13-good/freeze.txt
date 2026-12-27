@@ -1,0 +1,2 @@
+# exclude-newer 2024-06-23
+teqp==0.20.0

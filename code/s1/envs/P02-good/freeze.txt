@@ -1,0 +1,8 @@
+# exclude-newer 2026-06-08
+chemicals==1.5.2
+fluids==1.3.0
+numpy==2.4.6
+pandas==3.0.3
+python-dateutil==2.9.0.post0
+scipy==1.17.1
+six==1.17.0

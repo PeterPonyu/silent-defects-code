@@ -1,0 +1,21 @@
+# exclude-newer 2023-01-29
+autograd==1.5
+autograd-gamma==0.5.0
+contourpy==1.0.7
+cycler==0.11.0
+docutils==0.17.1
+fonttools==4.38.0
+future==0.18.3
+kiwisolver==1.4.4
+matplotlib==3.6.3
+mplcursors==0.5.2
+numpy==1.24.1
+packaging==23.0
+pandas==1.5.3
+pillow==9.4.0
+pyparsing==3.0.9
+python-dateutil==2.8.2
+pytz==2022.7.1
+reliability==0.8.6
+scipy==1.10.0
+six==1.16.0

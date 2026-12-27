@@ -1,0 +1,22 @@
+{
+  "gpt-oss-120b": {
+    "date": "2025-08-05",
+    "source": "https://openai.com/index/introducing-gpt-oss/"
+  },
+  "qwen3.6-35b-a3b": {
+    "date": "2026-04-16",
+    "source": "https://github.com/AlibabaCloud-Official/Qwen3.6#news"
+  },
+  "qwen3.6-27b": {
+    "date": "2026-04-22",
+    "source": "https://qwen.ai/blog?id=qwen3.6-27b"
+  },
+  "gemma-4-26b-a4b": {
+    "date": "2026-04-02",
+    "source": "https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/"
+  },
+  "gemma-4-31b": {
+    "date": "2026-04-02",
+    "source": "https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/"
+  }
+}

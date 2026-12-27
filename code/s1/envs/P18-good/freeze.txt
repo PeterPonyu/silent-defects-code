@@ -1,0 +1,3 @@
+# exclude-newer 2026-06-28
+coolprop==8.0.0
+numpy==2.5.0

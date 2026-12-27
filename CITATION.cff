@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this software or study material, please cite this code record, the companion figshare data record, and the accompanying journal article."
+type: software
+title: "Silent defects in engineering libraries and wrong decisions by tool-using language-model agents: code and study materials"
+version: "1.0.5"
+authors:
+  - family-names: Fu
+    given-names: Zeyu
+    affiliation: "State Key Laboratory of Trauma and Chemical Poisoning, Institute of Combined Injury, College of Preventive Medicine, Army Medical University, Chongqing, China"
+doi: "10.5281/zenodo.24708478"
+repository-code: "https://github.com/PeterPonyu/silent-defects-code"
+license: MIT
+abstract: >-
+  Code and study materials for a study of wrong engineering acceptance decisions by tool-using open-weight language-model agents when
+  a Python library returns a plausible wrong value without a warning. Nineteen real silent defects from 13 libraries are paired with
+  their corrected releases. Seven experiments with 25,326 scored runs compare neutral instructions, engineering checking instructions,
+  a thermodynamic identity guard, a second implementation and a 1 % tool-layer gate, test robustness to the agent and the task, and
+  replace the second implementation with versions written by language models and with existing alternative libraries. The record
+  holds the pinned environments, defect reproductions, tasks, second implementations, identity guard, agent harness and scorers,
+  protocols with their digest lists, blind specifications, alternative-library adapters, and the analysis, figure and reproduction
+  scripts. Scored outcomes, analyses, figures, model-written versions and full run transcripts are in the companion figshare data
+  record (https://doi.org/10.6084/m9.figshare.35168209).
+keywords:
+  - language-model agents
+  - tool use
+  - silent software defects
+  - engineering libraries
+  - engineering decision support
+  - design diversity
+  - reproducibility
+references:
+  - type: data
+    title: "Silent defects in engineering libraries and wrong decisions by tool-using language-model agents: data"
+    authors:
+      - family-names: Fu
+        given-names: Zeyu
+    doi: "10.6084/m9.figshare.35168209"
+    url: "https://doi.org/10.6084/m9.figshare.35168209"

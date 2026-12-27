@@ -1,0 +1,2 @@
+# exclude-newer 2025-08-10
+coolprop==7.0.0

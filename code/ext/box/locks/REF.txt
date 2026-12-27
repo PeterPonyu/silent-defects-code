@@ -1,0 +1,5 @@
+# exclude-newer 2026-11-01
+coolprop==8.0.0
+iapws==1.5.5
+numpy==2.5.4
+scipy==1.18.1

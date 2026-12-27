@@ -1,0 +1,2 @@
+Write the Python module described below. Reply with the complete module in one ```python code block.
+
